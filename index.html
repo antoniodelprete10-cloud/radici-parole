@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le radici delle nostre parole – dataviz Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Newsreader:opsz,wght@6..72,700&display=swap">
+<style>
+body{margin:0;background:#eef0f2;color:#1a1a1a;font:15px/1.5 'Libre Franklin',Arial,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 60px}
+h1{font:700 32px/1.1 'Newsreader',Georgia,serif;margin:0 0 6px}
+.lead{color:#6b6b6b;margin:0 0 28px}
+.card{background:#fff;border-radius:4px;padding:20px;margin:0 0 28px}
+h2{font-size:18px;margin:0 0 2px} .url{margin:0 0 14px;font-size:13px} a{color:#1f4fd1}
+.prev{display:flex;gap:20px;overflow-x:auto;align-items:flex-start}
+.prev>div{flex:none} .prev span{display:block;font-size:12px;color:#6b6b6b;margin:0 0 4px}
+.prev iframe{border:1px solid #e3e3e3;background:#f7f8f9}
+.snip{margin-top:14px} pre{background:#f4f5f6;border:1px solid #e3e3e3;padding:10px;font-size:11px;white-space:pre-wrap;word-break:break-all;max-height:140px;overflow:auto}
+.copy{font:inherit;font-size:13px;font-weight:600;border:0;background:#1f4fd1;color:#fff;padding:8px 14px;border-radius:3px;cursor:pointer}
+</style></head><body><main>
+<h1>Le radici delle nostre parole</h1>
+<p class="lead">Dataviz Radar – QN. Per ogni grafico: anteprima desktop e mobile e snippet da incollare nel CMS (iframe + script inline per altezza e tema).</p>
+<section class="card">
+  <h2>Grafico 2 – Le radici delle nostre parole</h2>
+  <p class="url"><a href="ondate/">https://antoniodelprete10-cloud.github.io/radici-parole/ondate/</a></p>
+  <div class="prev"><div><span>Desktop</span><iframe src="ondate/" width="760" height="1270" title="Grafico 2 – Le radici delle nostre parole desktop"></iframe></div>
+  <div><span>Mobile</span><iframe src="ondate/" width="375" height="900" title="Grafico 2 – Le radici delle nostre parole mobile"></iframe></div></div>
+  <div class="snip"><button type="button" class="copy">Copia lo snippet per il CMS</button><pre>&lt;iframe src=&quot;https://antoniodelprete10-cloud.github.io/radici-parole/ondate/&quot; width=&quot;100%&quot; height=&quot;1270&quot; frameborder=&quot;0&quot; scrolling=&quot;no&quot; title=&quot;Le radici delle nostre parole&quot;&gt;&lt;/iframe&gt;
+&lt;script&gt;
+(function(){if(window.__radarQNv2)return;window.__radarQNv2=1;var O=&quot;https://antoniodelprete10-cloud.github.io&quot;;var MQ=window.matchMedia(&quot;(prefers-color-scheme:dark)&quot;);function frames(){return Array.prototype.filter.call(document.getElementsByTagName(&quot;iframe&quot;),function(f){return(f.getAttribute(&quot;src&quot;)||&quot;&quot;).indexOf(O+&quot;/&quot;)===0;});}function theme(){var t=document.documentElement.getAttribute(&quot;data-theme&quot;);return t===&quot;dark&quot;||t===&quot;light&quot;?t:(MQ.matches?&quot;dark&quot;:&quot;light&quot;);}function bgOf(el){for(;el&amp;&amp;el.nodeType===1;el=el.parentElement){var c=getComputedStyle(el).backgroundColor;if(c&amp;&amp;c !==&quot;transparent&quot;&amp;&amp;!/rgba\([^)]*,\s*0\)$/.test(c))return c;}return null;}function send(f){try{f.contentWindow.postMessage({sentinel:&quot;radar-qn&quot;,type:&quot;theme&quot;,theme:theme(),bg:bgOf(f.parentElement)},O);}catch(e){}}function sendAll(){frames().forEach(send);}window.addEventListener(&quot;message&quot;,function(e){if(e.origin !==O)return;var d=e.data;if(!d||d.sentinel !==&quot;radar-qn&quot;||d.type !==&quot;height&quot;)return;frames().forEach(function(f){if(f.contentWindow !==e.source)return;var h=Math.ceil(+d.height);if(h &gt; 0&amp;&amp;20000 &gt; h)f.style.height=h+&quot;px&quot;;send(f);});});new MutationObserver(function(){sendAll();setTimeout(sendAll,400);}).observe(document.documentElement,{attributes:true,attributeFilter:[&quot;data-theme&quot;]});if(MQ.addEventListener)MQ.addEventListener(&quot;change&quot;,sendAll);})();
+&lt;/script&gt;</pre></div>
+</section>
+<section class="card">
+  <h2>Grafico 3 – Il tramonto dei dialetti</h2>
+  <p class="url"><a href="dialetti/">https://antoniodelprete10-cloud.github.io/radici-parole/dialetti/</a></p>
+  <div class="prev"><div><span>Desktop</span><iframe src="dialetti/" width="760" height="580" title="Grafico 3 – Il tramonto dei dialetti desktop"></iframe></div>
+  <div><span>Mobile</span><iframe src="dialetti/" width="375" height="900" title="Grafico 3 – Il tramonto dei dialetti mobile"></iframe></div></div>
+  <div class="snip"><button type="button" class="copy">Copia lo snippet per il CMS</button><pre>&lt;iframe src=&quot;https://antoniodelprete10-cloud.github.io/radici-parole/dialetti/&quot; width=&quot;100%&quot; height=&quot;580&quot; frameborder=&quot;0&quot; scrolling=&quot;no&quot; title=&quot;Il tramonto dei dialetti&quot;&gt;&lt;/iframe&gt;
+&lt;script&gt;
+(function(){if(window.__radarQNv2)return;window.__radarQNv2=1;var O=&quot;https://antoniodelprete10-cloud.github.io&quot;;var MQ=window.matchMedia(&quot;(prefers-color-scheme:dark)&quot;);function frames(){return Array.prototype.filter.call(document.getElementsByTagName(&quot;iframe&quot;),function(f){return(f.getAttribute(&quot;src&quot;)||&quot;&quot;).indexOf(O+&quot;/&quot;)===0;});}function theme(){var t=document.documentElement.getAttribute(&quot;data-theme&quot;);return t===&quot;dark&quot;||t===&quot;light&quot;?t:(MQ.matches?&quot;dark&quot;:&quot;light&quot;);}function bgOf(el){for(;el&amp;&amp;el.nodeType===1;el=el.parentElement){var c=getComputedStyle(el).backgroundColor;if(c&amp;&amp;c !==&quot;transparent&quot;&amp;&amp;!/rgba\([^)]*,\s*0\)$/.test(c))return c;}return null;}function send(f){try{f.contentWindow.postMessage({sentinel:&quot;radar-qn&quot;,type:&quot;theme&quot;,theme:theme(),bg:bgOf(f.parentElement)},O);}catch(e){}}function sendAll(){frames().forEach(send);}window.addEventListener(&quot;message&quot;,function(e){if(e.origin !==O)return;var d=e.data;if(!d||d.sentinel !==&quot;radar-qn&quot;||d.type !==&quot;height&quot;)return;frames().forEach(function(f){if(f.contentWindow !==e.source)return;var h=Math.ceil(+d.height);if(h &gt; 0&amp;&amp;20000 &gt; h)f.style.height=h+&quot;px&quot;;send(f);});});new MutationObserver(function(){sendAll();setTimeout(sendAll,400);}).observe(document.documentElement,{attributes:true,attributeFilter:[&quot;data-theme&quot;]});if(MQ.addEventListener)MQ.addEventListener(&quot;change&quot;,sendAll);})();
+&lt;/script&gt;</pre></div>
+</section>
+<section class="card">
+  <h2>Grafico 4 – Le lingue da proteggere</h2>
+  <p class="url"><a href="minoranze/">https://antoniodelprete10-cloud.github.io/radici-parole/minoranze/</a></p>
+  <div class="prev"><div><span>Desktop</span><iframe src="minoranze/" width="760" height="1040" title="Grafico 4 – Le lingue da proteggere desktop"></iframe></div>
+  <div><span>Mobile</span><iframe src="minoranze/" width="375" height="900" title="Grafico 4 – Le lingue da proteggere mobile"></iframe></div></div>
+  <div class="snip"><button type="button" class="copy">Copia lo snippet per il CMS</button><pre>&lt;iframe src=&quot;https://antoniodelprete10-cloud.github.io/radici-parole/minoranze/&quot; width=&quot;100%&quot; height=&quot;1040&quot; frameborder=&quot;0&quot; scrolling=&quot;no&quot; title=&quot;Le lingue da proteggere&quot;&gt;&lt;/iframe&gt;
+&lt;script&gt;
+(function(){if(window.__radarQNv2)return;window.__radarQNv2=1;var O=&quot;https://antoniodelprete10-cloud.github.io&quot;;var MQ=window.matchMedia(&quot;(prefers-color-scheme:dark)&quot;);function frames(){return Array.prototype.filter.call(document.getElementsByTagName(&quot;iframe&quot;),function(f){return(f.getAttribute(&quot;src&quot;)||&quot;&quot;).indexOf(O+&quot;/&quot;)===0;});}function theme(){var t=document.documentElement.getAttribute(&quot;data-theme&quot;);return t===&quot;dark&quot;||t===&quot;light&quot;?t:(MQ.matches?&quot;dark&quot;:&quot;light&quot;);}function bgOf(el){for(;el&amp;&amp;el.nodeType===1;el=el.parentElement){var c=getComputedStyle(el).backgroundColor;if(c&amp;&amp;c !==&quot;transparent&quot;&amp;&amp;!/rgba\([^)]*,\s*0\)$/.test(c))return c;}return null;}function send(f){try{f.contentWindow.postMessage({sentinel:&quot;radar-qn&quot;,type:&quot;theme&quot;,theme:theme(),bg:bgOf(f.parentElement)},O);}catch(e){}}function sendAll(){frames().forEach(send);}window.addEventListener(&quot;message&quot;,function(e){if(e.origin !==O)return;var d=e.data;if(!d||d.sentinel !==&quot;radar-qn&quot;||d.type !==&quot;height&quot;)return;frames().forEach(function(f){if(f.contentWindow !==e.source)return;var h=Math.ceil(+d.height);if(h &gt; 0&amp;&amp;20000 &gt; h)f.style.height=h+&quot;px&quot;;send(f);});});new MutationObserver(function(){sendAll();setTimeout(sendAll,400);}).observe(document.documentElement,{attributes:true,attributeFilter:[&quot;data-theme&quot;]});if(MQ.addEventListener)MQ.addEventListener(&quot;change&quot;,sendAll);})();
+&lt;/script&gt;</pre></div>
+</section>
+</main>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+var t=b.nextElementSibling.textContent;navigator.clipboard.writeText(t).then(function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia lo snippet per il CMS'},1500)});});});
+</script></body></html>

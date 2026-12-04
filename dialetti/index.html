@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il tramonto dei dialetti – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+  .ctx { font-size: 14px; font-weight: 600; fill: var(--ink); }
+  .yr { font-size: 12px; fill: var(--ink-2); }
+  .delta { font-size: 12px; font-weight: 600; fill: var(--ink-2); }
+  .b88 { fill: var(--grey-4); }
+  .b24 { fill: var(--blue); }
+  .sag .fig { fill: var(--grey-2); }
+  .sag .fig--out { fill: none; stroke: var(--grey-2); stroke-width: 1.6; }
+  .sag .line { fill: none; stroke: var(--grey-3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sag .dots { fill: none; stroke: var(--grey-3); stroke-width: 1.6; stroke-dasharray: 1 4; stroke-linecap: round; }
+</style>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title"><span>Il tramonto dei dialetti</span><span id="t2">&nbsp;</span></h1>
+    <p class="r-sub">Persone di 6 anni e più che parlano solo o prevalentemente dialetto, per contesto. Valori percentuali, 1988 e 2024</p>
+  </header>
+
+  <div class="r-big" id="big" aria-hidden="true">
+    <span class="r-big__num" id="big-num">&nbsp;</span>
+    <span class="r-big__label" id="big-label"></span>
+  </div>
+
+  <figure class="r-chart" id="chart" style="margin-top:22px"></figure>
+
+  <footer class="r-foot">
+    <span>Fonte: Istat, L'uso della lingua italiana, dei dialetti e delle lingue straniere – Anno 2024</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var R = Radar, fmt = R.fmt;
+  R.loadCSV("../data/dialetto.csv").then(function (rows) {
+    var data = rows.map(function (r) {
+      return { k: r.contesto, icon: r.icona, a: R.num(r["1988"]), b: R.num(r["2024"]) };
+    }).filter(function (d) { return d.a != null && d.b != null; });
+
+    // ---- titolo e big number calcolati dai dati ----
+    var fam = data[0];
+    function share(v) { // "uno su tre", "meno di uno su dieci"
+      var n = Math.round(100 / v);
+      var exact = 100 / n;
+      var words = { 2: "due", 3: "tre", 4: "quattro", 5: "cinque", 6: "sei", 7: "sette", 8: "otto", 9: "nove", 10: "dieci", 11: "undici", 12: "dodici" };
+      if (v < 10) return "meno di uno su dieci";
+      var pre = Math.abs(v - exact) < 0.5 ? "" : (v < exact ? "quasi " : "più di ");
+      return pre + "uno su " + (words[n] || n);
+    }
+    d3.select("#t2").text(cap(fam.k.toLowerCase()) + " lo parla " + share(fam.b));
+    function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+    var drop = (fam.b - fam.a) / fam.a * 100;
+    var bigNum = d3.select("#big-num");
+    var bigFmt = function (v) { return fmt(v, 0) + "%"; };
+    d3.select("#big-label").text("il calo di chi parla solo o prevalentemente dialetto " + fam.k.toLowerCase() + " tra il 1988 e il 2024");
+    if (R.reduced) bigNum.text(bigFmt(drop));
+    else { bigNum.text(bigFmt(0)); R.onFirstView(document.getElementById("big"), function () { R.countUp(bigNum, drop, bigFmt, "play"); }); }
+
+    var host = document.getElementById("chart");
+    var tip = R.tooltip(host);
+    R.dismissOutside(host, function () { tip.hide(); clear(); });
+    var clear = function () {};
+
+    // ---- sagome: disegni originali in un riquadro 64 x 48 ----
+    function person(g, cx, k, cls) { // k = scala; i piedi poggiano su y = 48
+      var r = 5.2 * k, top = 48 - 22 * k;
+      g.append("circle").attr("class", cls || "fig").attr("cx", cx).attr("cy", top - r - 1.5 * k).attr("r", r);
+      g.append("path").attr("class", cls || "fig")
+        .attr("d", "M" + (cx - 8 * k) + ",48V" + (top + 7 * k) + "Q" + (cx - 8 * k) + "," + top + " " + cx + "," + top +
+          "Q" + (cx + 8 * k) + "," + top + " " + (cx + 8 * k) + "," + (top + 7 * k) + "V48Z");
+    }
+    var ICONS = {
+      famiglia: function (g) { // due adulti e un bambino sotto un tetto
+        g.append("path").attr("class", "line").attr("d", "M3,17L32,2L61,17");
+        person(g, 17, 1); person(g, 34, 1); person(g, 49, 0.68);
+      },
+      amici: function (g) { // due persone vicine e un fumetto
+        person(g, 18, 1); person(g, 40, 1);
+        g.append("path").attr("class", "line").attr("d", "M44,2H60Q62,2 62,4V11Q62,13 60,13H52L48,17V13H46Q44,13 44,11V4Q44,2 46,2Z");
+      },
+      estranei: function (g) { // due persone lontane, una solo contornata
+        person(g, 11, 1); person(g, 53, 1, "fig--out");
+        g.append("path").attr("class", "dots").attr("d", "M23,34H41");
+      }
+    };
+
+    R.responsive(host, function (W, phase) {
+      var narrow = R.isNarrow(W);
+      var icoW = narrow ? 52 : 84, icoK = narrow ? 0.72 : 1;
+      var yrW = 40, valW = 48, deltaW = narrow ? 0 : 92;
+      var barH = narrow ? 16 : 18, gap = 4, headH = 24, groupGap = narrow ? 22 : 26;
+      var groupH = headH + barH * 2 + gap;
+      var H = data.length * groupH + (data.length - 1) * groupGap + 4;
+      var xL = icoW, x0 = icoW + yrW, x1 = W - valW - deltaW;
+      var x = d3.scaleLinear().domain([0, d3.max(data, function (d) { return Math.max(d.a, d.b); })]).range([0, x1 - x0]);
+      var STEP = 650; // ritardo tra una situazione e la successiva
+      function gd(d) { return data.indexOf(d) * STEP; }
+
+      var svg = d3.select(host).selectAll("svg").data([0]).join("svg").attr("width", W).attr("height", H).attr("role", "img");
+      svg.selectAll("*").remove();
+      svg.append("title").text(data.map(function (d) {
+        return d.k + ": dal " + fmt(d.a, 1) + "% del 1988 al " + fmt(d.b, 1) + "% del 2024";
+      }).join("; "));
+
+      var g = svg.selectAll("g.grp").data(data).join("g").attr("class", "grp")
+        .attr("transform", function (d, i) { return "translate(0," + i * (groupH + groupGap) + ")"; });
+
+      // sagoma della situazione, centrata sull'altezza del gruppo
+      var icoY = (groupH - 48 * icoK) / 2 + 2;
+      var sag = g.append("g").attr("class", "sag").attr("aria-hidden", "true");
+      sag.append("g").attr("transform", "scale(" + icoK + ")")
+        .each(function (d) { if (ICONS[d.icon]) ICONS[d.icon](d3.select(this)); });
+      var head = g.append("text").attr("class", "ctx").attr("x", xL).attr("y", 15).text(function (d) { return d.k; });
+      R.enter(sag, phase,
+        function (s) { s.attr("opacity", 0).attr("transform", "translate(0," + (icoY + 10) + ")"); },
+        function (s) { s.attr("opacity", 1).attr("transform", "translate(0," + icoY + ")"); },
+        gd);
+      R.enter(head, phase,
+        function (s) { s.attr("opacity", 0); },
+        function (s) { s.attr("opacity", 1); },
+        function (d) { return gd(d) + 120; });
+
+      var bars = [];
+      [["a", "1988", "b88", 0], ["b", "2024", "b24", 1]].forEach(function (s) {
+        var y = headH + s[3] * (barH + gap);
+        var yl = g.append("text").attr("class", "yr").attr("x", xL).attr("y", y + barH / 2 + 4).text(s[1]);
+        R.enter(yl, phase, function (q) { q.attr("opacity", 0); }, function (q) { q.attr("opacity", 1); },
+          function (d) { return gd(d) + 200; });
+        var b = g.append("path").attr("class", "mark " + s[2]).datum(function (d) { return { d: d, key: s[0], yr: s[1] }; });
+        R.enter(b, phase,
+          function (sel) { sel.attr("d", R.barPathH(x0, y, 0, barH, 2)); },
+          function (sel) {
+            var full = function (o) { return x(o.d[o.key]); };
+            if (sel.attrTween) sel.attrTween("d", function (o) { return function (t) { return R.barPathH(x0, y, full(o) * t, barH, 2); }; });
+            else sel.attr("d", function (o) { return R.barPathH(x0, y, full(o), barH, 2); });
+          },
+          function (o) { return gd(o.d) + 300 + s[3] * 120; });
+        var t = g.append("text").attr("class", s[3] ? "val-label" : "val-label val-label--muted")
+          .attr("x", function (d) { return x0 + x(d[s[0]]) + 6; }).attr("y", y + barH / 2 + 4);
+        t.each(function (d) { R.countUp(d3.select(this), d[s[0]], function (v) { return fmt(v, 1) + "%"; }, phase, gd(d) + 300 + s[3] * 120); });
+        bars.push(b);
+      });
+      if (!narrow) {
+        var dl = g.append("text").attr("class", "delta").attr("x", W).attr("y", headH + barH + gap / 2 + 4).attr("text-anchor", "end")
+          .text(function (d) { return fmt(d.b - d.a, 1) + " punti"; });
+        R.enter(dl, phase, function (q) { q.attr("opacity", 0); }, function (q) { q.attr("opacity", 1); },
+          function (d) { return gd(d) + 900; });
+      }
+
+      // ---- interazione: un gruppo alla volta ----
+      g.append("rect").attr("class", "hit").attr("x", 0).attr("y", 0).attr("width", W).attr("height", groupH)
+        .on("pointerenter pointerdown", function (e, d) {
+          g.selectAll(".mark").classed("is-dimmed", function (o) { return o.d !== d; });
+          var p = d3.pointer(e, host);
+          tip.show(R.tipHTML({
+            title: d.k,
+            value: fmt(d.b, 1) + "%", unit: "nel 2024",
+            rows: [["Nel 1988", fmt(d.a, 1) + "%"], ["Differenza", fmt(d.b - d.a, 1) + " punti"], ["Calo", fmt((d.b - d.a) / d.a * 100, 0) + "%"]]
+          }), p[0], p[1]);
+        })
+        .on("pointerleave", function () { clear(); });
+      clear = function () { g.selectAll(".mark").classed("is-dimmed", false); tip.hide(); };
+    });
+  }).catch(function (err) { R.fail(".radar", err); });
+})();
+</script>
+</body>
+</html>

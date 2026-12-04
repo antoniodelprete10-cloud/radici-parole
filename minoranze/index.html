@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le lingue da proteggere – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+  #map svg { overflow: hidden; }
+  .reg { fill: var(--grey-5); stroke: var(--bg); stroke-width: .75; }
+  .pt { fill: var(--blue); stroke: var(--bg); stroke-width: 1.5; transition: fill 160ms ease, opacity 160ms ease; }
+  .pt.is-main { stroke-width: 2; }
+  .pt, .lead { pointer-events: none; }
+  .pt.is-on { fill: var(--red); }
+  .lead { stroke: var(--ink-2); stroke-width: .75; fill: none; transition: opacity 160ms ease; }
+  .lead.is-on { stroke: var(--red); }
+  .lab { font-size: 13px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; cursor: pointer; transition: fill 160ms ease, opacity 160ms ease; }
+  .lab.is-on { fill: var(--red); }
+  .numlab { font-size: 11px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+  .dim { opacity: .28; }
+  .m-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; }
+  .m-list button {
+    width: 100%; text-align: left; font: inherit; font-size: 13px; color: var(--ink); background: none; border: 0;
+    border-bottom: 1px solid var(--rule); padding: 8px 0; cursor: pointer; display: flex; gap: 8px; align-items: baseline;
+  }
+  .m-list button b { font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 16px; }
+  .m-list button[aria-pressed="true"] { color: var(--red); font-weight: 600; }
+  .m-info { min-height: 62px; margin: 14px 0 0; font-size: 14px; line-height: 1.45; }
+  .m-info strong { display: block; font-size: 15px; }
+  .m-info .hint { color: var(--ink-2); font-size: 13px; }
+</style>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title"><span>Le lingue da proteggere</span><span id="t2">&nbsp;</span></h1>
+    <p class="r-sub">Le minoranze linguistiche storiche tutelate dalla legge 482 del 1999 e le loro principali aree di insediamento</p>
+  </header>
+
+  <figure class="r-chart" id="map" style="margin-top:18px"></figure>
+  <div class="m-info" id="info" aria-live="polite"></div>
+  <ul class="m-list" id="list" aria-label="Le minoranze linguistiche"></ul>
+  <p class="r-note">I punti indicano le principali aree in cui vivono le comunità, non i loro confini esatti</p>
+
+  <footer class="r-foot">
+    <span>Fonte: legge 15 dicembre 1999, n. 482; confini regionali Istat (Openpolis, CC BY 4.0)</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var R = Radar;
+  var NUM = ["", "Una", "Due", "Tre", "Quattro", "Cinque", "Sei", "Sette", "Otto", "Nove", "Dieci", "Undici", "Dodici", "Tredici", "Quattordici"];
+
+  Promise.all([
+    fetch("../data/regioni.geojson", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("Confini non trovati"); return r.json(); }),
+    R.loadCSV("../data/minoranze.csv")
+  ]).then(function (res) {
+    var geo = res[0];
+    var pts = res[1].map(function (r) {
+      return {
+        m: r.minoranza, luogo: r.luogo, lat: R.num(r.lat), lon: R.num(r.lon), main: r.principale === "1",
+        llat: R.num(r.etichetta_lat), llon: R.num(r.etichetta_lon), anchor: r.allineamento || "start", nota: r.nota
+      };
+    }).filter(function (d) { return d.lat != null && d.lon != null; });
+    var langs = pts.filter(function (d) { return d.main; });
+    langs.forEach(function (d, i) {
+      d.n = i + 1;
+      d.places = pts.filter(function (p) { return p.m === d.m; }).map(function (p) { return p.luogo; });
+    });
+    var byName = new Map(langs.map(function (d) { return [d.m, d]; }));
+
+    d3.select("#t2").text((NUM[langs.length] || langs.length) + " minoranze dalle Alpi alla Sicilia");
+
+    var sel = null; // minoranza scelta
+    var host = document.getElementById("map");
+    var tip = R.tooltip(host);
+    var info = d3.select("#info");
+
+    // ---- elenco ----
+    var items = d3.select("#list").selectAll("li").data(langs).join("li");
+    var btns = items.append("button").attr("type", "button")
+      .on("click", function (e, d) { choose(sel === d.m ? null : d.m); })
+      .on("pointerenter", function (e, d) { if (e.pointerType === "mouse") highlight(d.m); })
+      .on("pointerleave", function () { highlight(sel); });
+    btns.append("b").text(function (d) { return d.n; });
+    btns.append("span").text(function (d) { return d.m; });
+
+    var paint = function () {};
+    function highlight(m) {
+      paint(m);
+      var d = m && byName.get(m);
+      if (d) {
+        info.html("");
+        info.append("strong").text(d.m);
+        info.append("span").text(d.nota);
+      } else {
+        info.html("");
+        info.append("span").attr("class", "hint").text("Passa sopra o tocca una lingua per vedere dove si parla");
+      }
+      R.scheduleHeight();
+    }
+    function choose(m) {
+      sel = m;
+      btns.attr("aria-pressed", function (d) { return d.m === sel ? "true" : "false"; });
+      highlight(sel);
+    }
+    R.dismissOutside(document.querySelector(".radar"), function () { tip.hide(); choose(null); });
+
+    R.responsive(host, function (W, phase) {
+      var narrow = W < 560;
+      var pad = narrow ? { t: 8, r: 10, b: 8, l: 10 } : { t: 26, r: 130, b: 12, l: 130 };
+      var proj = d3.geoConicConformal().parallels([38, 46]).rotate([-12.5, 0]);
+      // nel riquadro entrano l'Italia e, su desktop, le posizioni delle etichette
+      // riquadro: penisola, Sicilia, Sardegna e Pantelleria (Lampedusa resta fuori per non lasciare vuoto)
+      var fitObj = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "MultiPoint", coordinates: [[6.63, 45.1], [12.2, 47.09], [18.52, 40.11], [15.08, 36.65], [11.93, 36.73], [8.13, 40.0]] } }] };
+      if (!narrow) fitObj.features.push({ type: "Feature", geometry: { type: "MultiPoint", coordinates: langs.map(function (d) { return [d.llon, d.llat]; }) } });
+      // larghezza piena, altezza ricavata dalla forma (massimo 760px)
+      proj.fitWidth(W - pad.l - pad.r, fitObj);
+      var bb = d3.geoPath(proj).bounds(fitObj);
+      var H = Math.ceil(bb[1][1] - bb[0][1] + pad.t + pad.b);
+      if (H > 760) { H = 760; proj.fitExtent([[pad.l, pad.t], [W - pad.r, H - pad.b]], fitObj); }
+      else { var tr = proj.translate(); proj.translate([tr[0] + pad.l - bb[0][0], tr[1] + pad.t - bb[0][1]]); }
+      var path = d3.geoPath(proj);
+
+      var svg = d3.select(host).selectAll("svg").data([0]).join("svg").attr("width", W).attr("height", H).attr("role", "img");
+      svg.selectAll("*").remove();
+      svg.append("title").text("Carta delle " + langs.length + " minoranze linguistiche storiche tutelate dalla legge 482 del 1999: " +
+        langs.map(function (d) { return d.m.toLowerCase(); }).join(", "));
+
+      svg.append("g").selectAll("path").data(geo.features).join("path").attr("class", "reg").attr("d", path);
+
+      var gLead = svg.append("g"), gPts = svg.append("g"), gLab = svg.append("g");
+      if (!narrow) {
+        gLead.selectAll("path").data(langs).join("path").attr("class", "lead mark")
+          .attr("d", function (d) {
+            var a = proj([d.lon, d.lat]), b = proj([d.llon, d.llat]);
+            return "M" + a[0] + "," + a[1] + "L" + b[0] + "," + b[1];
+          });
+      }
+      var dots = gPts.selectAll("circle").data(pts).join("circle")
+        .attr("class", function (d) { return "pt mark" + (d.main ? " is-main" : ""); })
+        .attr("cx", function (d) { return proj([d.lon, d.lat])[0]; })
+        .attr("cy", function (d) { return proj([d.lon, d.lat])[1]; });
+      R.enter(dots, phase,
+        function (s) { s.attr("r", 0); },
+        function (s) { s.attr("r", function (d) { return d.main ? (narrow ? 5 : 6) : (narrow ? 3.5 : 4.5); }); },
+        function (d, i) { return i * 18; });
+
+      var labs;
+      if (!narrow) {
+        labs = gLab.selectAll("text").data(langs).join("text").attr("class", "lab mark")
+          .attr("x", function (d) { var b = proj([d.llon, d.llat]); return b[0] + (d.anchor === "end" ? -4 : 4); })
+          .attr("y", function (d) { return proj([d.llon, d.llat])[1] + 4; })
+          .attr("text-anchor", function (d) { return d.anchor; })
+          .text(function (d) { return d.m; });
+      } else {
+        labs = gLab.selectAll("text").data(langs).join("text").attr("class", "numlab mark")
+          .attr("x", function (d) { return proj([d.lon, d.lat])[0] + 7; })
+          .attr("y", function (d) { return proj([d.lon, d.lat])[1] - 5; })
+          .text(function (d) { return d.n; });
+      }
+
+      // area di aggancio più larga dei punti
+      gPts.selectAll("circle.hit").data(pts).join("circle").attr("class", "hit").attr("r", narrow ? 12 : 10)
+        .attr("cx", function (d) { return proj([d.lon, d.lat])[0]; })
+        .attr("cy", function (d) { return proj([d.lon, d.lat])[1]; })
+        .on("pointerenter", function (e, d) {
+          if (e.pointerType !== "mouse") return;
+          highlight(d.m);
+          var p = proj([d.lon, d.lat]);
+          tip.show(R.tipHTML({ title: d.m, note: d.luogo }), p[0], p[1]);
+        })
+        .on("pointerleave", function () { tip.hide(); highlight(sel); })
+        .on("click", function (e, d) {
+          choose(d.m);
+          var p = proj([d.lon, d.lat]);
+          tip.show(R.tipHTML({ title: d.m, note: d.luogo }), p[0], p[1]);
+        });
+      if (!narrow) {
+        labs.on("pointerenter", function (e, d) { highlight(d.m); })
+          .on("pointerleave", function () { highlight(sel); })
+          .on("click", function (e, d) { choose(sel === d.m ? null : d.m); });
+      }
+
+      paint = function (m) {
+        dots.classed("is-on", function (d) { return d.m === m; }).classed("dim", function (d) { return m && d.m !== m; });
+        labs.classed("is-on", function (d) { return d.m === m; }).classed("dim", function (d) { return m && d.m !== m; });
+        gLead.selectAll("path").classed("is-on", function (d) { return d.m === m; }).classed("dim", function (d) { return m && d.m !== m; });
+        dots.filter(".is-on").raise();
+      };
+      paint(sel);
+    });
+    highlight(null);
+  }).catch(function (err) { R.fail(".radar", err); });
+})();
+</script>
+</body>
+</html>

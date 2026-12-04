@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le radici delle nostre parole – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+  /* ---- selettore delle ondate (cronologia) ---- */
+  .wave { cursor: pointer; outline: none; }
+  .wave .bar { fill: var(--grey-4); transition: fill 180ms ease; }
+  .wave .lab { font-size: 13px; fill: var(--ink-2); transition: fill 180ms ease; }
+  .wave .num { font-size: 12px; font-weight: 700; fill: var(--ink-2); }
+  .wave:hover .bar { fill: var(--grey-3); }
+  .wave:hover .lab { fill: var(--ink); }
+  .wave.is-on .bar { fill: var(--red); }
+  .wave.is-on .lab, .wave.is-on .num { fill: var(--ink); font-weight: 600; }
+  .wave:focus-visible .lab { text-decoration: underline; }
+  .wave .rowbg { fill: transparent; }
+  .wave.is-on .rowbg { fill: var(--rule); opacity: .45; }
+
+  /* ---- pannello di testo ---- */
+  .w-panel { margin: 22px 0 0; }
+  .w-nav { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .w-nav button {
+    font: inherit; font-size: 15px; line-height: 1; width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--rule); background: var(--tip-bg); color: var(--ink); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .w-nav button:hover { border-color: var(--ink-2); }
+  .w-nav button:disabled { opacity: .35; cursor: default; }
+  .w-title { font-size: 18px; font-weight: 700; margin: 10px 0 2px; line-height: 1.25; }
+  .w-per { font-size: 13px; color: var(--red); font-weight: 600; margin: 0 0 6px; }
+  .w-text { font-size: 15px; line-height: 1.5; margin: 0; max-width: 620px; }
+  /* parole d'esempio su papiri: foglio chiaro tra due rotoli che si srotolano */
+  .w-words { display: flex; flex-wrap: wrap; gap: 14px 20px; margin: 16px 0 0; padding: 0 7px; list-style: none; }
+  .w-words li { position: relative; font-size: 12px; line-height: 1.3; color: var(--ink-2); --half: 60px; --d: 0ms; }
+  .paper {
+    display: block; padding: 7px 14px 8px; border-radius: 3px / 8px;
+    background: linear-gradient(90deg, rgba(0,0,0,.06), transparent 12px, transparent calc(100% - 12px), rgba(0,0,0,.06)), var(--tip-bg);
+    border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  }
+  .roll {
+    position: absolute; top: -4px; bottom: -4px; width: 9px; border-radius: 4.5px; z-index: 1;
+    background: linear-gradient(90deg, var(--grey-4), var(--grey-5) 45%, var(--grey-4));
+    box-shadow: 0 1px 0 var(--rule);
+  }
+  .roll--l { left: -6px; } .roll--r { right: -6px; }
+  .w-words b { display: block; font-size: 14px; color: var(--ink); font-weight: 600; }
+  /* chiusi: i rotoli si toccano al centro */
+  .is-closed .paper { clip-path: inset(-6px 50% -6px 50%); }
+  .is-closed .roll--l { transform: translateX(var(--half)); }
+  .is-closed .roll--r { transform: translateX(calc(-1 * var(--half))); }
+  /* si srotolano */
+  .is-unroll .paper { animation: paperOpen 720ms cubic-bezier(.25,.8,.25,1) var(--d) both; }
+  .is-unroll .roll--l { animation: rollOutL 720ms cubic-bezier(.25,.8,.25,1) var(--d) both; }
+  .is-unroll .roll--r { animation: rollOutR 720ms cubic-bezier(.25,.8,.25,1) var(--d) both; }
+  /* si arrotolano prima del cambio di epoca */
+  .is-rollup .paper { animation: paperClose 300ms cubic-bezier(.5,0,.75,0) both; }
+  .is-rollup .roll--l { animation: rollInL 300ms cubic-bezier(.5,0,.75,0) both; }
+  .is-rollup .roll--r { animation: rollInR 300ms cubic-bezier(.5,0,.75,0) both; }
+  @keyframes paperOpen { from { clip-path: inset(-6px 50% -6px 50%); } to { clip-path: inset(-6px 0 -6px 0); } }
+  @keyframes paperClose { from { clip-path: inset(-6px 0 -6px 0); } to { clip-path: inset(-6px 50% -6px 50%); } }
+  @keyframes rollOutL { from { transform: translateX(var(--half)); } to { transform: none; } }
+  @keyframes rollOutR { from { transform: translateX(calc(-1 * var(--half))); } to { transform: none; } }
+  @keyframes rollInL { from { transform: none; } to { transform: translateX(var(--half)); } }
+  @keyframes rollInR { from { transform: none; } to { transform: translateX(calc(-1 * var(--half))); } }
+  .w-fade { animation: wfade 260ms ease; }
+  @keyframes wfade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ---- albero ---- */
+  .link { fill: none; stroke: var(--grey-4); stroke-width: 1.25; transition: stroke 200ms ease, opacity 200ms ease; }
+  .link.is-hot { stroke: var(--red); stroke-width: 2; }
+  .node circle { stroke: var(--bg); stroke-width: 2; transition: opacity 200ms ease; }
+  .node text { font-size: 12.5px; fill: var(--ink-2); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; transition: fill 200ms ease; }
+  .node.is-src text, .node.is-dst text { fill: var(--ink); font-weight: 600; }
+  .node.is-it text { fill: var(--ink); }
+  .node { cursor: default; }
+  .node circle.hit { stroke: none; }
+  .flow { fill: none; stroke: var(--red); stroke-width: 1.5; }
+  .flow-hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
+  .arrowhead { fill: var(--red); }
+  .tree-dim .node:not(.is-src):not(.is-dst):not(.is-it) { opacity: .55; }
+  .colhead { font-size: 11px; fill: var(--ink-2); letter-spacing: .02em; }
+  .sw--line { width: 18px; height: 0; border-top: 2px solid var(--red); border-radius: 0; }
+  @media (prefers-reduced-motion: reduce) { .w-fade, .w-words * { animation: none !important; } }
+</style>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title"><span>Le radici delle nostre parole</span><span>Cinque epoche in oltre duemila anni</span></h1>
+    <p class="r-sub">Dall'indoeuropeo alle lingue italiche, dal latino alle varietà romanze parlate in Italia. Scegli un'epoca per vedere da quali lingue arriva e dove ha lasciato più tracce</p>
+  </header>
+
+  <figure class="r-chart" id="timeline" style="margin-top:26px"></figure>
+
+  <section class="w-panel" id="panel" aria-live="polite"></section>
+
+  <div class="r-chart" id="tree-wrap" style="margin-top:26px">
+    <p class="r-chart__head">L'albero delle lingue</p>
+    <p class="r-chart__sub">Le varietà parlate in Italia hanno i colori della mappa delle aree linguistiche. Etrusco, paleosardo e arabo non appartengono alla famiglia indoeuropea</p>
+    <figure id="tree" style="margin:0;position:relative"></figure>
+    <div class="r-key">
+      <span><i class="sw" style="background:var(--red)"></i>Lingue dell'epoca scelta</span>
+      <span><i class="sw sw--line"></i>Dove ha lasciato tracce</span>
+      <span><i class="sw" style="background:var(--blue-1)"></i><i class="sw" style="background:var(--blue-3);margin-left:-4px"></i><i class="sw" style="background:var(--blue-5);margin-left:-4px"></i>Varietà parlate in Italia</span>
+    </div>
+  </div>
+
+  <footer class="r-foot">
+    <span>Fonte: classificazione dei dialetti di G. B. Pellegrini (1977), vocabolari etimologici</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var R = Radar;
+
+  Promise.all([
+    R.loadCSV("../data/albero.csv"),
+    R.loadCSV("../data/ondate.csv"),
+    R.loadCSV("../data/influssi.csv"),
+    R.loadCSV("../data/parole.csv")
+  ]).then(function (res) {
+    var nodesRaw = res[0], waves = res[1], flowsRaw = res[2], words = res[3];
+
+    waves = waves.map(function (w) {
+      return {
+        n: +w.n, titolo: w.titolo, periodo: w.periodo,
+        inizio: R.num(w.inizio), fine: R.num(w.fine), testo: w.testo,
+        fonti: w.fonti.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
+        rami: w.rami.split(",").map(function (s) { return s.trim(); }).filter(Boolean)
+      };
+    }).sort(function (a, b) { return a.n - b.n; });
+    var flows = flowsRaw.map(function (f) { return { w: +f.ondata, da: f.da, a: f.a, nota: f.nota }; });
+    var byWaveWords = d3.group(words, function (d) { return +d.ondata; });
+    var nodeById = new Map(nodesRaw.map(function (d) { return [d.id, d]; }));
+
+    var cur = 0; // indice dell'ondata scelta
+    var listeners = [];
+    function setWave(i, animate) {
+      cur = Math.max(0, Math.min(waves.length - 1, i));
+      listeners.forEach(function (fn) { fn(animate !== false); });
+      R.scheduleHeight();
+    }
+
+    // ---------------- anni in italiano ----------------
+    function yearLabel(y) { return y < 0 ? R.fmt(-y) + " a.C." : (y === 1 ? "1 d.C." : String(y)); }
+
+    // ================= 1. Cronologia delle ondate =================
+    var tl = document.getElementById("timeline");
+    R.responsive(tl, function (W, phase) {
+      var narrow = W < 560;
+      var labW = narrow ? 0 : 200;
+      var rowH = narrow ? 44 : 32, barH = 10;
+      var barY = narrow ? 24 : (rowH - barH) / 2 - 1;
+      var m = { top: 4, right: 8, bottom: 26, left: labW };
+      var H = m.top + rowH * waves.length + m.bottom;
+      var x = d3.scaleLinear().domain([-800, 1800]).range([m.left, W - m.right]);
+
+      var svg = d3.select(tl).selectAll("svg").data([0]).join("svg");
+      svg.attr("width", W).attr("height", H).attr("role", "group")
+        .attr("aria-label", "Cronologia di " + waves.length + " epoche linguistiche, dal " +
+          yearLabel(waves[0].inizio) + " al " + yearLabel(d3.max(waves, function (d) { return d.fine; })));
+      svg.selectAll("*").remove();
+
+      var ticks = narrow ? [-800, 1, 800, 1600] : [-800, -400, 1, 400, 800, 1200, 1600];
+      var g = svg.append("g").attr("class", "grid");
+      g.selectAll("line").data(ticks).join("line")
+        .attr("x1", x).attr("x2", x).attr("y1", m.top).attr("y2", H - m.bottom + 4);
+      svg.append("g").selectAll("text").data(ticks).join("text")
+        .attr("class", "tick-label").attr("x", x).attr("y", H - 8)
+        .attr("text-anchor", function (d, i) { return i === 0 ? "start" : "middle"; })
+        .text(yearLabel);
+
+      // annotazione: 476
+      var ax = x(476);
+      var an = svg.append("g").attr("class", "anno").style("display", narrow ? "none" : null);
+      an.append("line").attr("class", "dash").attr("x1", ax).attr("x2", ax)
+        .attr("y1", m.top + rowH * 2 + barY + barH / 2).attr("y2", H - m.bottom + 4);
+
+      var rows = svg.selectAll("g.wave").data(waves).join("g")
+        .attr("class", "wave")
+        .attr("tabindex", 0).attr("role", "button")
+        .attr("aria-label", function (d) { return "Epoca " + d.n + ": " + d.titolo + ", " + d.periodo; })
+        .attr("transform", function (d, i) { return "translate(0," + (m.top + i * rowH) + ")"; })
+        .on("click", function (e, d) { setWave(d.n - 1); })
+        .on("keydown", function (e, d) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setWave(d.n - 1); }
+          if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); setWave(d.n); focusRow(d.n); }
+          if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); setWave(d.n - 2); focusRow(d.n - 2); }
+        });
+      function focusRow(i) { var n = rows.nodes()[Math.max(0, Math.min(waves.length - 1, i))]; if (n) n.focus(); }
+
+      rows.append("rect").attr("class", "rowbg").attr("x", 0).attr("y", 0).attr("width", W).attr("height", rowH - 2).attr("rx", 2);
+      var labY = narrow ? 16 : rowH / 2 + 3;
+      rows.append("text").attr("class", "num").attr("x", narrow ? 0 : 0).attr("y", labY).text(function (d) { return d.n; });
+      rows.append("text").attr("class", "lab").attr("x", 16).attr("y", labY).text(function (d) { return d.titolo; });
+      if (narrow) {
+        rows.append("text").attr("class", "tick-label").attr("x", W - m.right).attr("y", labY).attr("text-anchor", "end")
+          .text(function (d) { return d.periodo; });
+      }
+      var bars = rows.append("path").attr("class", "bar mark");
+      R.enter(bars, phase,
+        function (s) { s.attr("d", function (d) { return R.barPathH(x(d.inizio), barY, 0, barH, 2); }); },
+        function (s) {
+          var w = function (d) { return x(d.fine) - x(d.inizio); };
+          if (s.attrTween) s.attrTween("d", function (d) { return function (t) { return roundBar(x(d.inizio), barY, Math.max(0.01, w(d) * t), barH, 2); }; });
+          else s.attr("d", function (d) { return roundBar(x(d.inizio), barY, w(d), barH, 2); });
+        },
+        function (d, i) { return i * 90; });
+
+      // etichetta dell'annotazione, dopo le righe per stare sopra
+      var at = svg.append("g").attr("class", "anno").style("display", narrow ? "none" : null);
+      // testo a sinistra della linea, nella riga 4 (vuota prima del 535)
+      at.append("text").attr("x", ax - 6).attr("y", m.top + rowH * 3 + barY + barH / 2 + 4)
+        .attr("text-anchor", "end")
+        .text(narrow ? "476, fine dell'Impero" : "476, cade l'Impero d'Occidente");
+      at.append("circle").attr("r", 2.5).attr("cx", ax).attr("cy", m.top + rowH * 2 + barY + barH / 2);
+
+      function paint() {
+        rows.classed("is-on", function (d) { return d.n - 1 === cur; })
+          .attr("aria-pressed", function (d) { return d.n - 1 === cur ? "true" : "false"; });
+      }
+      paint();
+      listeners[0] = paint;
+    });
+    // barra con angoli smussati su entrambi i lati
+    function roundBar(x0, y, w, h, r) {
+      r = Math.min(r, h / 2, w / 2);
+      return "M" + (x0 + r) + "," + y + "H" + (x0 + w - r) + "Q" + (x0 + w) + "," + y + " " + (x0 + w) + "," + (y + r) +
+        "V" + (y + h - r) + "Q" + (x0 + w) + "," + (y + h) + " " + (x0 + w - r) + "," + (y + h) +
+        "H" + (x0 + r) + "Q" + x0 + "," + (y + h) + " " + x0 + "," + (y + h - r) +
+        "V" + (y + r) + "Q" + x0 + "," + y + " " + (x0 + r) + "," + y + "Z";
+    }
+
+    // ================= 2. Pannello di testo =================
+    var panel = d3.select("#panel");
+    var panelToken = 0, panelSeen = false;
+    function renderPanel(animate) {
+      var token = ++panelToken;
+      var old = panel.select(".w-words");
+      // prima si arrotolano i papiri dell'epoca precedente, poi si cambia
+      if (animate && !R.reduced && !old.empty() && panelSeen) {
+        old.classed("is-unroll", false).classed("is-rollup", true);
+        setTimeout(function () { if (token === panelToken) buildPanel(true); }, 300);
+      } else buildPanel(panelSeen);
+    }
+    function buildPanel(unroll) {
+      var w = waves[cur];
+      panel.html("");
+      var nav = panel.append("div").attr("class", "w-nav");
+      nav.append("button").attr("type", "button").attr("aria-label", "Epoca precedente").text("‹")
+        .property("disabled", cur === 0).on("click", function () { setWave(cur - 1); });
+      nav.append("span").text("Epoca " + w.n + " di " + waves.length);
+      nav.append("button").attr("type", "button").attr("aria-label", "Epoca successiva").text("›")
+        .property("disabled", cur === waves.length - 1).on("click", function () { setWave(cur + 1); });
+      var body = panel.append("div").attr("class", R.reduced ? "" : "w-fade");
+      body.append("h2").attr("class", "w-title").text(w.titolo);
+      body.append("p").attr("class", "w-per").text(w.periodo);
+      body.append("p").attr("class", "w-text").text(w.testo);
+      var ws = byWaveWords.get(w.n) || [];
+      if (!ws.length) { R.scheduleHeight(); return; }
+      var ul = body.append("ul").attr("class", "w-words").attr("aria-label", "Esempi di parole");
+      ws.forEach(function (d, i) {
+        var li = ul.append("li").style("--d", (i * 110) + "ms");
+        li.append("span").attr("class", "roll roll--l").attr("aria-hidden", "true");
+        var pap = li.append("span").attr("class", "paper");
+        pap.append("b").text(d.parola);
+        pap.append("span").text(d.origine);
+        li.append("span").attr("class", "roll roll--r").attr("aria-hidden", "true");
+      });
+      // metà larghezza di ogni foglio: di quanto si spostano i rotoli
+      ul.selectAll("li").each(function () { this.style.setProperty("--half", (this.offsetWidth / 2 - 2) + "px"); });
+      if (R.reduced) return;
+      if (unroll) { ul.classed("is-unroll", true); return; }
+      // al primo ingresso nel viewport i papiri partono chiusi e si srotolano
+      ul.classed("is-closed", true);
+      R.onFirstView(ul.node(), function () {
+        panelSeen = true;
+        ul.classed("is-closed", false).classed("is-unroll", true);
+      });
+    }
+    listeners[1] = renderPanel;
+
+    // ================= 3. Albero genealogico =================
+    var host = document.getElementById("tree");
+    var tip = R.tooltip(host);
+    R.dismissOutside(host, function () { tip.hide(); });
+    var root = d3.stratify().id(function (d) { return d.id; }).parentId(function (d) { return d.padre || null; })(nodesRaw);
+    var treeState = null;
+
+    R.responsive(host, function (W, phase) {
+      var horizontal = W >= 640;
+      var pos = new Map();
+      var H;
+      if (horizontal) {
+        var rowH = 25, leafI = 0;
+        var labelRight = 204, maxCol = 6, left = 6;
+        var colW = (W - left - labelRight) / (maxCol - 1);
+        // una riga per foglia, nell'ordine del CSV; i rami a metà dei figli
+        root.eachAfter(function (d) {
+          d.ty = d.children ? d3.mean(d.children, function (c) { return c.ty; }) : 22 + (leafI++) * rowH;
+        });
+        root.descendants().forEach(function (d) {
+          pos.set(d.id, { x: left + (+d.data.colonna - 1) * colW, y: d.ty });
+        });
+        H = d3.max(Array.from(pos.values()), function (p) { return p.y; }) + 16;
+      } else {
+        var i = 0, rh = 25;
+        root.eachBefore(function (d) {
+          if (d.depth === 0) return;
+          pos.set(d.id, { x: 6 + (d.depth - 1) * 14, y: 12 + i * rh });
+          i++;
+        });
+        H = 12 + i * rh;
+      }
+
+      var svg = d3.select(host).selectAll("svg").data([0]).join("svg");
+      svg.attr("width", W).attr("height", H).attr("role", "img");
+      svg.selectAll("*").remove();
+      var nIt = nodesRaw.filter(function (d) { return d.tipo === "italia"; }).length;
+      svg.append("title").text("Albero di " + (nodesRaw.length - 1) + " lingue, dall'indoeuropeo alle " + nIt +
+        " varietà romanze parlate in Italia, con le " + waves.length + " epoche che le hanno influenzate");
+
+      svg.append("defs").append("marker").attr("id", "arr").attr("viewBox", "0 0 8 8").attr("refX", 7).attr("refY", 4)
+        .attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto")
+        .append("path").attr("class", "arrowhead").attr("d", "M0,0.5L8,4L0,7.5Z");
+
+      var gAll = svg.append("g").attr("class", "tree-dim");
+
+      // rami
+      var linkData = root.links().filter(function (l) { return l.source.depth > 0; });
+      var links = gAll.append("g").selectAll("path").data(linkData).join("path")
+        .attr("class", "link")
+        .attr("d", function (l) {
+          var s = pos.get(l.source.id), t = pos.get(l.target.id);
+          if (horizontal) return d3.linkHorizontal()({ source: [s.x, s.y], target: [t.x, t.y] });
+          return "M" + s.x + "," + s.y + "V" + (t.y - 6) + "Q" + s.x + "," + t.y + " " + (s.x + 6) + "," + t.y + "H" + t.x;
+        });
+
+      var gFlow = gAll.append("g");
+
+      // nodi
+      var nodeData = root.descendants().filter(function (d) { return d.depth > 0; });
+      var nodes = gAll.append("g").selectAll("g").data(nodeData).join("g")
+        .attr("class", function (d) { return "node" + (d.data.tipo === "italia" ? " is-it" : ""); })
+        .attr("transform", function (d) { var p = pos.get(d.id); return "translate(" + p.x + "," + p.y + ")"; });
+      nodes.append("circle").attr("r", function (d) { return d.data.tipo === "italia" ? 6 : 4.5; });
+      nodes.append("text")
+        .attr("x", function (d) { return (!horizontal || !d.children) ? 10 : -3; })
+        .attr("y", function (d) { return (!horizontal || !d.children) ? 4 : -9; })
+        .text(function (d) { return d.data.nome; })
+        .each(function (d) { d.labelW = this.getComputedTextLength(); });
+      nodes.append("circle").attr("class", "hit").attr("r", 12);
+      nodes.on("pointerenter pointerdown", function (e, d) {
+        var p = pos.get(d.id);
+        tip.show(R.tipHTML({ title: d.data.nome, note: d.data.nota }), p.x, p.y);
+      }).on("pointerleave", function () { tip.hide(); });
+
+      // grondaia a destra delle etichette per gli influssi tra lingue della stessa colonna
+      var gx = W - 46;
+      if (horizontal) {
+        var lastCol = nodeData.filter(function (d) { return +d.data.colonna === 6; });
+        gx = Math.min(W - 26, d3.max(lastCol, function (d) { return pos.get(d.id).x + 10 + d.labelW; }) + 8);
+      }
+      treeState = { gx: gx, svg: svg, gFlow: gFlow, links: links, nodes: nodes, pos: pos, horizontal: horizontal, W: W };
+
+      if (phase === "pre") svg.style("opacity", 0);
+      else if (phase === "play") svg.style("opacity", 0).transition().duration(R.DUR).ease(R.EASE).style("opacity", 1);
+      else svg.style("opacity", 1);
+
+      paintTree(phase === "play");
+    });
+
+    function nodeFill(d, src) {
+      if (src) return "var(--red)";
+      if (d.data.tipo === "italia") return "var(--blue-" + d.data.area + ")";
+      return "var(--grey-3)";
+    }
+
+    function paintTree(animate) {
+      if (!treeState) return;
+      var S = treeState, w = waves[cur];
+      var src = new Set(w.fonti), rami = new Set(w.rami);
+      var fl = flows.filter(function (f) { return f.w === w.n; });
+      var dst = new Set(fl.map(function (f) { return f.a; }));
+      if (w.rami.length && !fl.length) w.rami.forEach(function (id) { if (nodeById.get(id) && nodeById.get(id).tipo !== "ramo") dst.add(id); });
+
+      S.nodes.classed("is-src", function (d) { return src.has(d.id); })
+        .classed("is-dst", function (d) { return dst.has(d.id); });
+      S.nodes.select("circle").style("fill", function (d) { return nodeFill(d, src.has(d.id)); });
+      S.links.classed("is-hot", function (l) { return rami.has(l.target.id); });
+      S.links.filter(".is-hot").raise();
+
+      // frecce degli influssi
+      var p = S.pos, gutter = S.gx;
+      var paths = S.gFlow.selectAll("g.f").data(fl, function (f) { return f.da + ">" + f.a; });
+      paths.exit().remove();
+      var ent = paths.enter().append("g").attr("class", "f");
+      ent.append("path").attr("class", "flow").attr("marker-end", "url(#arr)");
+      ent.append("path").attr("class", "flow-hit");
+      var all = ent.merge(paths);
+      all.selectAll("path").attr("d", function (f) {
+        var s = p.get(f.da), t = p.get(f.a);
+        var inGutter = !S.horizontal || s.x === t.x;
+        if (!inGutter) {
+          var sn = root.find(function (n) { return n.id === f.da; });
+          var tx = t.x - 9, sx = sn.children ? s.x + 6 : s.x + 14 + (sn.labelW || 0), dx = tx - sx;
+          return "M" + sx + "," + s.y + "C" + (sx + dx * 0.55) + "," + s.y + " " + (tx - dx * 0.4) + "," + t.y + " " + tx + "," + t.y;
+        }
+        var k = Math.min(30, Math.abs(t.y - s.y) * 0.12) + 8;
+        return "M" + gutter + "," + s.y + "C" + (gutter + k) + "," + s.y + " " + (gutter + k) + "," + t.y + " " + (gutter + 2) + "," + t.y;
+      });
+      all.select(".flow-hit").on("pointerenter pointerdown", function (e, f) {
+        var xy = d3.pointer(e, host);
+        tip.show(R.tipHTML({ title: nodeById.get(f.da).nome + " → " + nodeById.get(f.a).nome, note: f.nota }), xy[0], xy[1]);
+      }).on("pointerleave", function () { tip.hide(); });
+
+      // su mobile un trattino collega l'etichetta della fonte alla grondaia
+      var gutFl = fl.filter(function (f) { return !S.horizontal || p.get(f.da).x === p.get(f.a).x; });
+      if (gutFl.length) {
+        var ends = Array.from(new Set(gutFl.map(function (f) { return f.da; })));
+        S.gFlow.selectAll("circle.stub").data(ends).join("circle").attr("class", "stub")
+          .attr("r", 2.5).attr("cx", gutter).attr("cy", function (id) { return p.get(id).y; }).style("fill", "var(--red)");
+      } else S.gFlow.selectAll("circle.stub").remove();
+      S.gFlow.selectAll("circle.stub").raise();
+
+      var fp = all.select(".flow");
+      if (animate && !R.reduced) {
+        fp.each(function () {
+          var L = this.getTotalLength();
+          d3.select(this).attr("stroke-dasharray", L + " " + L).attr("stroke-dashoffset", L)
+            .attr("marker-end", null)
+            .transition().delay(120).duration(650).ease(R.EASE).attr("stroke-dashoffset", 0)
+            .on("end", function () { d3.select(this).attr("stroke-dasharray", null).attr("marker-end", "url(#arr)"); });
+        });
+      } else fp.attr("stroke-dasharray", null).attr("stroke-dashoffset", null).attr("marker-end", "url(#arr)");
+    }
+    listeners[2] = function (animate) { paintTree(animate); };
+
+    setWave(0, false);
+  }).catch(function (err) { R.fail(".radar", err); });
+})();
+</script>
+</body>
+</html>

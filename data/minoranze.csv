@@ -1,0 +1,26 @@
+minoranza;luogo;lat;lon;principale;etichetta_lat;etichetta_lon;allineamento;nota
+Albanese;Calabria, provincia di Cosenza;39,55;16,25;1;38,85;17,35;start;Gli arbëreshë arrivano tra il XV e il XVIII secolo: oggi vivono in Calabria, Sicilia, Basilicata, Molise, Puglia, Campania e Abruzzo
+Albanese;Piana degli Albanesi;37,99;13,28;0;;;;
+Albanese;Basilicata;40,03;16,33;0;;;;
+Albanese;Molise;41,82;15,0;0;;;;
+Albanese;Puglia;41,6;15,11;0;;;;
+Catalano;Alghero;40,56;8,32;1;40,85;7,0;end;Ad Alghero, eredità della conquista aragonese del Trecento
+Germanico;Alto Adige;46,6;11,35;1;47,55;10,6;end;Il tedesco dell'Alto Adige, poi le comunità walser, cimbre e mòchene e le isole di Sauris e Timau
+Germanico;Valle di Gressoney;45,8;7,82;0;;;;
+Germanico;Altopiano di Asiago e Luserna;45,93;11,4;0;;;;
+Germanico;Valle dei Mòcheni;46,08;11,33;0;;;;
+Germanico;Sauris e Timau;46,5;12,8;0;;;;
+Greco;Grecìa Salentina;40,2;18,25;1;40,55;18,95;start;Il griko nel Salento e il grecanico nell'Aspromonte, eredità della lunga presenza greca e bizantina
+Greco;Bovesia;37,98;15,95;0;;;;
+Sloveno;Trieste e Gorizia;45,75;13,7;1;45,75;14,75;start;Nelle province di Trieste, Gorizia e Udine, al confine con la Slovenia
+Sloveno;Valli del Natisone e Resia;46,2;13,4;0;;;;
+Croato;Molise;41,92;14,65;1;42,55;15,6;start;Nei comuni molisani di Acquaviva Collecroce, Montemitro e San Felice del Molise
+Francese;Valle d'Aosta;45,74;7,32;1;46,3;5,9;end;Lingua ufficiale della Valle d'Aosta accanto all'italiano
+Francoprovenzale;Valle d'Aosta;45,64;7,62;1;45,3;5,9;end;Il patois della Valle d'Aosta e di alcune valli piemontesi, con due isole in Puglia, a Faeto e Celle di San Vito
+Francoprovenzale;Valli di Lanzo;45,3;7,3;0;;;;
+Francoprovenzale;Faeto e Celle di San Vito;41,32;15,16;0;;;;
+Friulano;Friuli;46,1;13,1;1;46,85;13,9;start;La lingua del Friuli, parlata in gran parte della regione
+Ladino;Dolomiti;46,55;11,85;1;47,55;12,2;start;Nelle valli dolomitiche: Val Gardena, Val Badia, Val di Fassa, Livinallongo e Ampezzo
+Occitano;Valli cuneesi;44,45;7,25;1;44,4;5,9;end;Nelle valli occidentali del Piemonte e a Guardia Piemontese, in Calabria
+Occitano;Guardia Piemontese;39,47;16,0;0;;;;
+Sardo;Sardegna;40,1;9,0;1;39,55;7,0;end;Parlato in gran parte dell'isola, nelle varietà logudorese e campidanese
