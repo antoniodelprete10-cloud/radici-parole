@@ -105,6 +105,29 @@
   var EASE = d3.easeCubicOut;
   function isNarrow(w) { return w < 520; }
 
+
+  // ---------- Logo QN nella testata ----------
+  var QN_LOGO_PATH = "M198.191 0.0308838C291.679 1.40807 396.303 79.4122 396.303 201.18C396.303 295.975 334.916 348.183 334.805 348.277C334.805 348.277 337.618 358.821 353.045 371.041H353.03C368.736 383.486 386.574 386.299 402.639 386.161V398.563C402.544 398.566 364.081 399.914 337.259 396.646C306.99 392.959 273.52 386.204 250.854 366.304C207.268 328.035 211.56 270.951 169.453 270.856C157.095 270.827 147.967 277.334 142.305 284.343C140.298 286.835 138.942 289.758 138.942 291.849C138.942 296.383 137.39 340.94 142.723 355.353C152.246 381.097 175.204 391.794 193.459 393.404C225.633 396.238 246.122 384.805 246.122 384.805C249.983 387.829 255.316 390.599 257.228 391.459C251.557 396.727 227.764 406.797 198.185 405.996C89.4376 403.052 0.000195909 314.205 0 201.188V201.108C3.56752 78.4071 103.048 -1.37545 198.191 0.0308838ZM581.85 3.43518L742.506 240.334V15.8365H704.479V3.43518H795V15.8365H757.083V397.624H675.763L469.521 93.36V386.17H507.547V398.571H416.968V386.17H454.943V15.8365H416.968V3.43518H581.85ZM198.191 11.2672C163.307 11.2672 138.957 40.1076 138.957 70.1871L139.045 256.662C139.045 256.662 158.817 226.837 198.191 225.154C235.127 223.573 257.426 247.284 257.426 247.284V70.9596C257.426 36.8797 230.446 11.2672 198.191 11.2672Z";
+  function addLogo() {
+    var head = document.querySelector(".radar > header");
+    if (!head || head.querySelector(".r-logo") || head.hasAttribute("data-no-logo")) return;
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "r-logo");
+    svg.setAttribute("viewBox", "0 0 795 407");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "QN Quotidiano Nazionale");
+    var t = document.createElementNS(ns, "title");
+    t.textContent = "QN Quotidiano Nazionale";
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", QN_LOGO_PATH);
+    path.setAttribute("fill", "currentColor");
+    svg.appendChild(t); svg.appendChild(path);
+    head.appendChild(svg);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addLogo);
+  else addLogo();
+
   // ---------- Altezza iframe ----------
   function postHeight() {
     var el = document.querySelector(".radar") || document.body;
