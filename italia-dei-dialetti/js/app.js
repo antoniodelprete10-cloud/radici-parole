@@ -637,11 +637,12 @@
 
   /* ================= LE LINGUE ================= */
   function buildLayers() {
-    var L = [["aree", "Le aree dei dialetti"], ["lingue", "Le lingue (Glottolog)"], ["gorgia", "Gorgia toscana (ALT)"]];
+    var L = [["aree", "Le aree dei dialetti"]];
     if (D.aisTratti) Object.keys(D.aisTratti).forEach(function (k) { L.push(["ais-" + k, D.aisTratti[k].titolo + " (AIS, riservato)"]); });
     $("#layers").innerHTML = L.map(function (l) { return '<button role="radio" aria-checked="false" data-v="' + l[0] + '">' + esc(l[1]) + "</button>"; }).join("");
     $$("#layers button").forEach(function (b) { b.onclick = function () { S.layer = b.dataset.v; S.sel = null; renderLingue(); writeHash(); }; });
     radioKeys($("#layers"));
+    $("#layers").hidden = L.length < 2; /* nella versione pubblica c'è un solo livello: niente pulsanti */
   }
   var GC = {};
   var FAMC = { galloitalici: "--t1", veneti: "--t2", toscani: "--t3", mediani: "--t4", meridionali: "--t5", estremi: "--t6", sardi: "--t7", friulani: "--t9", ladini: "--t12", sassgall: "--t8", minoranze: "--grey-3" };
@@ -679,7 +680,7 @@
       }).join("") + '<li aria-disabled="true"><span class="sw hatch"></span><span>Zone di transizione tra due aree</span><span class="n"></span></li>' +
       '<li aria-disabled="true"><span class="sw isosw"></span><span>Fasci di isoglosse, tracciato indicativo</span><span class="n"></span></li></ul>' +
       '<dl class="isodl">' + A.isoglosse.map(function (l) { return "<dt>" + esc(l.nome) + "</dt><dd>" + esc(l.descrizione) + "</dd>"; }).join("") + "</dl>" +
-      '<p class="note">Numero di comuni per area; tocca un’area per evidenziarla. Aree: elaborazione Radar della carta «Linguistic map of Italy» di Wikimedia Commons (Mikima, Susana Freixeiro e altri), licenza CC BY-SA 4.0, riusabile alle stesse condizioni; a ogni comune è assegnata l’area che ne copre la maggior parte del territorio. Le linee delle isoglosse non sono il loro tracciato reale, che non abbiamo con licenza libera: uniscono i due comuni che danno il nome a ciascun fascio. Gli esempi sono posti nel comune che dà il nome alla varietà o, per i nomi regionali, nel punto rappresentativo di Glottolog o al centro dei comuni dell’area</p>';
+      '<p class="note">Numero di comuni per area; tocca un’area per evidenziarla. Aree: elaborazione Radar della carta «Linguistic map of Italy» di Wikimedia Commons (Mikima, Susana Freixeiro e altri), licenza CC BY-SA 4.0, riusabile alle stesse condizioni; a ogni comune è assegnata l’area che ne copre la maggior parte del territorio. Le linee delle isoglosse non sono il loro tracciato reale, che non abbiamo con licenza libera: uniscono i due comuni che danno il nome a ciascun fascio. Gli esempi sono posti nel comune che dà il nome alla varietà o, per i nomi regionali, al centro dei comuni dell’area nella regione o provincia</p>';
     $$("#aree-leg li[data-f]").forEach(function (li) {
       var go = function () { S.sel = S.sel === li.dataset.f ? null : li.dataset.f; renderLingue(); writeHash(); };
       li.onclick = go; li.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
@@ -950,15 +951,19 @@
   /* ================= nota metodologica ================= */
   function openMethod(focus) {
     var dlg = $("#method"), F = D.registro || [];
-    var rows = F.map(function (f) { return '<li id="src-' + esc(f.id) + '"><b>' + esc(f.titolo) + "</b> – " + esc(f.ente || f.autore || "") + (f.url ? ' · <a href="' + esc(f.url) + '" target="_blank" rel="noopener">link</a>' : "") + "<br><span class=\"note\">" + esc(f.licenza || "") + " · <b>" + esc(f.categoria) + "</b>" + (f.verifica ? " · " + esc(f.verifica) : "") + "</span></li>"; }).join("");
-    $("#method-body").innerHTML = '<button class="dlg-x" aria-label="Chiudi">×</button><h2 id="method-t">Nota metodologica</h2>' +
-      "<h3>Le aree dei dialetti</h3><p>La carta delle aree viene da «Linguistic map of Italy», una carta di sintesi di Wikimedia Commons (Mikima, Susana Freixeiro e altri, licenza CC BY-SA 4.0) disegnata sui confini comunali Istat secondo la classificazione di Giovan Battista Pellegrini (1977) e gli aggiornamenti di Francesco Avolio. Non è la carta originale di Pellegrini, che è un’opera protetta. Radar l’ha ricollocata sui confini comunali Openpolis: a ogni comune è assegnata l’area che ne copre la maggior parte del territorio (7.894 comuni su 7.896; 14 divisi tra due aree). I nomi delle aree e i raggruppamenti sono di Radar. La carta derivata e i suoi dati restano sotto licenza CC BY-SA 4.0</p>" +
-      "<h3>Esempi e isoglosse</h3><p>Gli esempi di varietà sono posti nel comune che dà loro il nome (veneziano, fiorentino, napoletano…), nel punto rappresentativo del catalogo Glottolog (piemontese, lombardo, siciliano…) o al centro dei comuni dell’area indicata (lucano, salentino, calabrese centro-meridionale). I quattro fasci di isoglosse uniscono i due comuni che danno loro il nome: non sono il tracciato reale, che non è disponibile con licenza libera</p>" +
-      "<h3>Le lingue e la gorgia</h3><p>Le lingue di Glottolog (Max Planck Institute, CC BY 4.0) sono punti rappresentativi, non aree. La gorgia toscana è un calcolo Radar sulle forme di cinque parole dell’Atlante Lessicale Toscano (inchieste 1974–1986, via Lexibank, CC BY 4.0)</p>" +
-      "<h3>I dati di oggi</h3><p>L’Istat misura l’uso dichiarato di italiano e dialetto su un campione nazionale, per regione (indagini 1987/88–2024): sono dati regionali, mai comunali. Un calo dell’uso del dialetto non dice che una varietà sia scomparsa</p>" +
-      "<h3>Che cosa distinguiamo</h3><p><b>Dato originale</b>: confini, coordinate e percentuali come pubblicate dalle fonti. <b>Elaborazione Radar</b>: area per comune, raggruppamenti, posizione degli esempi, linee indicative delle isoglosse, gorgia, somme. <b>Interpretazione giornalistica</b>: titoli e testi. Nessun contenuto è stato validato da un dialettologo: il progetto è stato preparato con l’aiuto di un sistema di intelligenza artificiale e richiede revisione specialistica</p>" +
-      "<h3>Audio</h3><p>Non abbiamo trovato registrazioni dialettali autentiche con licenza compatibile con l’uso editoriale: nessun audio è incluso. Non usiamo voci sintetiche</p>" +
-      "<h3>Registro delle fonti e delle licenze</h3><ul>" + rows + "</ul>";
+    var USATE = ["wikimedia-aree", "openpolis", "istat-2024", "istat-2015", "istat-cultura", "normattiva-482", "natural-earth", "font", "d3"];
+    var rows = F.filter(function (f) { return USATE.indexOf(f.id) >= 0; }).sort(function (a, b) { return USATE.indexOf(a.id) - USATE.indexOf(b.id); }).map(function (f) { return '<li id="src-' + esc(f.id) + '"><b>' + esc(f.titolo) + "</b> – " + esc(f.ente || f.autore || "") + (f.url ? ' · <a href="' + esc(f.url) + '" target="_blank" rel="noopener">link</a>' : "") + "<br><span class=\"note\">" + esc(f.licenza || "") + "</span></li>"; }).join("");
+    $("#method-body").innerHTML = '<button class="dlg-x" aria-label="Chiudi">×</button><h2 id="method-t">Come abbiamo fatto questa pagina</h2>' +
+      "<h3>Che cosa mostra</h3><p>Due cose diverse, che vanno lette separatamente. <b>Le lingue</b> è una carta delle grandi aree dialettali italiane: dice quale famiglia di dialetti si parla in un territorio, non come si parla in un singolo paese. <b>Oggi</b> raccoglie i dati Istat su quanto si usa il dialetto, regione per regione</p>" +
+      "<h3>La carta delle aree</h3><p>La carta è ricavata da «Linguistic map of Italy», una carta di sintesi pubblicata su Wikimedia Commons (autori Mikima, Susana Freixeiro e altri) con licenza CC BY-SA 4.0, che segue la classificazione dei dialetti italiani di Giovan Battista Pellegrini (1977). Non è la carta originale di Pellegrini, che è un’opera protetta e non abbiamo riprodotto</p>" +
+      "<p>Abbiamo riportato la carta di Commons sui confini comunali Istat: a ogni comune è assegnata l’area che ne copre la maggior parte del territorio (7.894 comuni su 7.896; per i due restanti la carta non indica un’area). Le zone tratteggiate sono quelle che la carta segna come transizione tra due aree; in grigio i comuni delle minoranze linguistiche storiche. Il risultato è uno schema: nella realtà i dialetti cambiano gradualmente da un paese all’altro e i confini netti non esistono</p>" +
+      "<p>La carta delle aree e i dati per comune che ne derivano sono un’elaborazione Radar – QN e si possono riusare alle stesse condizioni della carta di partenza (CC BY-SA 4.0, citando gli autori)</p>" +
+      "<h3>Esempi e linee</h3><p>I nomi delle varietà (veneziano, fiorentino, napoletano…) sono messi nel comune che dà loro il nome; i nomi regionali (piemontese, siciliano, salentino…) al centro dei comuni dell’area in quella regione o provincia. Sono indicazioni di lettura, non punti di rilevazione</p>" +
+      "<p>Le quattro linee tratteggiate (Massa–Senigallia, Roma–Ancona, Taranto–Brindisi, Diamante–Cassano) indicano i fasci di isoglosse, cioè le zone dove passano insieme molti confini linguistici. Le abbiamo disegnate come segmenti tra i due comuni che danno loro il nome: il tracciato reale è più irregolare e non è disponibile con una licenza che ne permetta la pubblicazione</p>" +
+      "<h3>La scheda del comune</h3><p>Cercando un comune si vede l’area a cui appartiene secondo la carta e i dati Istat della sua regione. L’Istat non pubblica dati sul dialetto per singolo comune: le percentuali sono sempre regionali</p>" +
+      "<h3>I dati di oggi</h3><p>Vengono dalle indagini campionarie Istat sull’uso della lingua italiana, dei dialetti e delle lingue straniere (2015 e 2024) e da «I cittadini e il tempo libero» (2024). Riguardano le persone di 6 anni e più e misurano l’uso dichiarato dagli intervistati: un calo dell’uso del dialetto non vuol dire che una varietà sia scomparsa. Le differenze piccole tra regioni o tra anni possono rientrare nell’errore campionario. Le lingue di minoranza tutelate sono quelle della legge 482 del 1999</p>" +
+      "<h3>Che cosa non c’è</h3><p>Non ci sono registrazioni audio né voci sintetiche: non abbiamo trovato registrazioni dialettali con una licenza compatibile con l’uso editoriale. I testi della pagina non sono stati rivisti da un dialettologo</p>" +
+      "<h3>Fonti e licenze</h3><ul>" + rows + "</ul>";
     $(".dlg-x", dlg).onclick = function () { dlg.close(); };
     dlg.showModal();
     if (focus) { var el = $("#src-" + focus); if (el) el.scrollIntoView({ block: "center" }); }
@@ -978,9 +983,9 @@
       var ORD = ["ms", "alt", "ais"]; D.words.sort(function (x, y) { return ORD.indexOf(x.atlante) - ORD.indexOf(y.atlante); });
     });
   }
-  var core = [getJSON(B + "data/geo/stati.geojson"), getJSON(B + "data/geo/regioni.geojson"), getJSON(B + "data/geo/laghi.geojson"), getJSON(B + "data/lingue/glottolog.json"), getJSON(B + "data/fenomeni/gorgia.json"), Promise.resolve(null), getJSON(B + "data/fonti.json"), getJSON(B + "registro/fonti.json").catch(function () { return []; }), getJSON(B + "data/lingue/aree.geojson"),
+  var core = [getJSON(B + "data/geo/stati.geojson"), getJSON(B + "data/geo/regioni.geojson"), getJSON(B + "data/geo/laghi.geojson"), Promise.resolve({ moderne: [], antiche: [] }), Promise.resolve(null), Promise.resolve(null), getJSON(B + "data/fonti.json"), getJSON(B + "registro/fonti.json").catch(function () { return []; }), getJSON(B + "data/lingue/aree.geojson"),
     R.loadCSV(B + "data/istat/uso-regioni-2024.csv"), R.loadCSV(B + "data/istat/uso-eta-2024.csv"), R.loadCSV(B + "data/istat/famiglia-serie.csv"), R.loadCSV(B + "data/istat/contesti-1988-2024.csv"), R.loadCSV(B + "data/istat/lingue-tutelate-2024.csv"), R.loadCSV(B + "data/istat/uso-regioni-2015.csv"),
-    Promise.resolve(), loadAtlas(B + "data/", "alt")];
+    Promise.resolve(), Promise.resolve()];
   if (CFG.extra) core.push(loadAtlas(CFG.extra, "ais"), getJSON(CFG.extra + "fenomeni/ais-tratti.json").then(function (t) { D.aisTratti = t; }));
   Promise.all(core).then(function (a) {
     D.stati = a[0]; D.regioni = a[1]; D.laghi = a[2]; D.glotto = a[3]; D.gorgia = a[4]; D.storia = a[5]; D.fonti = a[6]; D.registro = a[7]; D.aree = a[8];
