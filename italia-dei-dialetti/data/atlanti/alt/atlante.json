@@ -1,0 +1,20 @@
+{
+ "id": "alt",
+ "nome": "Atlante Lessicale Toscano (ALT)",
+ "breve": "ALT",
+ "area": "Toscana",
+ "periodo": "1974–1986",
+ "anni": [
+  1974,
+  1986
+ ],
+ "localita_totali_atlante": 224,
+ "informatori": 2193,
+ "localita_nel_dataset": 213,
+ "fonte": "Giacomelli G. e altri (a cura di), Atlante Lessicale Toscano, Roma, Lexis, 2000; dataset derivato Lexibank «alt»",
+ "url": "https://github.com/lexibank/alt",
+ "revisione": "5041f10a8149689794303ed09ba011b00824ee21",
+ "licenza": "CC BY 4.0",
+ "stato": "utilizzabile a determinate condizioni",
+ "nota_dati": "Il dataset Lexibank riporta solo i tipi lessicali toscani selezionati e le loro forme in trascrizione IPA standardizzata. Una località senza nessuno dei tipi inclusi può aver dato un’altra risposta: non è un dato mancante dell’atlante"
+}

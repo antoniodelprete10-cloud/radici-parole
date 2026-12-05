@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Italia dei dialetti</title>
+<link rel="preload" href="fonts/Newsreader.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/radar.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="radar wide" id="app">
+  <header>
+    <h1 class="r-title">L’Italia dei dialetti</h1>
+    <p class="r-sub">Le aree linguistiche, le lingue di minoranza e quanto si parla ancora dialetto, regione per regione</p>
+  </header>
+  <div id="reserved" hidden></div>
+
+  <section class="ask" aria-labelledby="ask-t">
+    <h2 id="ask-t">Che dialetto si parla nel tuo comune?</h2>
+    <div class="combo" id="combo-main"></div>
+    <p class="note" id="ask-note">Cerca un comune: ti mostriamo l’area linguistica a cui appartiene, secondo la classificazione di Pellegrini, e i dati Istat sull’uso del dialetto nella sua regione</p>
+    <div id="idcard" aria-live="polite"></div>
+  </section>
+
+  <nav class="modes" role="tablist" aria-label="Modalità">
+    <button role="tab" id="tab-lingue" aria-controls="pane-lingue" data-mode="lingue">Le lingue</button>
+    <button role="tab" id="tab-oggi" aria-controls="pane-oggi" data-mode="oggi">Oggi</button>
+  </nav>
+
+  <div class="stage">
+    <div class="mapcol">
+      <div class="mapwrap" id="mapwrap">
+        <svg id="map" role="img" aria-label="Mappa" tabindex="0"></svg>
+        <div class="mwords" id="mwords" aria-hidden="true"></div>
+        <div class="mapctl">
+          <button type="button" id="zin" aria-label="Ingrandisci la mappa">+</button>
+          <button type="button" id="zout" aria-label="Riduci la mappa">−</button>
+          <button type="button" id="zreset" aria-label="Torna alla vista generale" title="Vista generale"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        </div>
+        <div class="touchhint" id="touchhint">Usa due dita per spostare la mappa</div>
+        <div class="sheet" id="sheet" hidden></div>
+        <div class="stvis" id="stvis" hidden></div>
+        <p class="loading" id="loading">Caricamento dei dati…</p>
+      </div>
+      <p class="mapnote" id="mapnote"></p>
+    </div>
+
+    <div class="panel">
+
+      <!-- LE LINGUE -->
+      <section class="pane" id="pane-lingue" role="tabpanel" aria-labelledby="tab-lingue" hidden>
+        <h2 class="pane-t">La geografia delle nostre radici</h2>
+        <div class="chips small" id="layers" role="radiogroup" aria-label="Livello"></div>
+        <div id="layer-info"></div>
+        <div class="block">
+          <h3 class="block-t">Le dodici minoranze storiche</h3>
+          <p class="note">La legge 482 del 1999 (art. 2) tutela la lingua e la cultura delle popolazioni albanesi, catalane, germaniche, greche, slovene e croate e di quelle parlanti il francese, il franco-provenzale, il friulano, il ladino, l’occitano e il sardo. Le aree di tutela sono delimitate comune per comune (art. 3): non abbiamo trovato un elenco aperto e aggiornato di questi comuni, quindi non le disegniamo. La conoscenza delle lingue tutelate, regione per regione, è nella sezione Oggi</p>
+        </div>
+        <div class="block">
+          <h3 class="block-t">Aree dialettali e isoglosse</h3>
+          <p class="note">La carta delle aree è uno schema ricavato da una carta di Wikimedia Commons con licenza libera, non la carta originale di Pellegrini, che è un’opera protetta. I fasci di isoglosse (Massa–Senigallia, Roma–Ancona, Taranto–Brindisi, Diamante–Cassano) sono linee indicative tra i comuni che danno loro il nome, non il loro tracciato reale</p>
+        </div>
+      </section>
+
+
+      <!-- OGGI -->
+      <section class="pane" id="pane-oggi" role="tabpanel" aria-labelledby="tab-oggi" hidden>
+        <h2 class="pane-t">Il dialetto che arretra</h2>
+        <div class="big"><span class="big-n" id="big-n"></span><span class="big-l" id="big-l"></span></div>
+        <div class="seg" id="ctx" role="radiogroup" aria-label="Contesto">
+          <button role="radio" data-v="fam" aria-checked="true">In famiglia</button>
+          <button role="radio" data-v="ami" aria-checked="false">Con gli amici</button>
+          <button role="radio" data-v="est" aria-checked="false">Con gli estranei</button>
+        </div>
+        <div class="seg" id="msr" role="radiogroup" aria-label="Misura">
+          <button role="radio" data-v="dia" aria-checked="true">Solo o soprattutto dialetto</button>
+          <button role="radio" data-v="tot" aria-checked="false">Dialetto anche alternato</button>
+          <button role="radio" data-v="tut" aria-checked="false">Lingue tutelate</button>
+        </div>
+        <div class="chips small" id="tutelate" role="radiogroup" aria-label="Lingua tutelata" hidden></div>
+        <div class="scale" id="scale"></div>
+        <p class="note" id="map-src"></p>
+        <div class="chart" id="ch-serie"></div>
+        <div class="chart" id="ch-change"></div>
+        <div class="chart" id="ch-eta"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="r-foot">
+    <span>Fonti: «Linguistic map of Italy», Wikimedia Commons (CC BY-SA 4.0); Atlante Lessicale Toscano via Lexibank (CC BY 4.0); Glottolog 5.4 (CC BY 4.0); Istat (CC BY 4.0); Natural Earth; confini Istat via Openpolis (CC BY 4.0). <button type="button" class="link" id="open-method">Nota metodologica, fonti e licenze</button></span>
+    <span>Elaborazione Radar – QN</span>
+  </div>
+
+  <dialog id="method" aria-labelledby="method-t"><div class="dlg" id="method-body"></div></dialog>
+  <dialog id="export" aria-labelledby="export-t"><div class="dlg" id="export-body"></div></dialog>
+</div>
+<script src="lib/d3.min.js"></script>
+<script src="assets/radar.js"></script>
+<script>window.RQ = window.RQ || { base: "", extra: null };</script>
+<script src="js/app.js"></script>
+</body>
+</html>
