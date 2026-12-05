@@ -281,3 +281,12 @@ text.ex-l { font-family: var(--serif); font-style: italic; }
 @media (prefers-reduced-motion: reduce) { .pin-pulse { animation: none; } }
 .pin-bg { fill: var(--ink); }
 .pin-l { font-family: var(--sans); font-weight: 700; font-size: 12px; fill: var(--bg); }
+/* Oggi: grafici sotto la mappa, in griglia ordinata */
+.ocharts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "serie change" "eta change"; gap: 0 40px; margin-top: 28px; padding-top: 4px; border-top: 1px solid var(--rule); align-items: start; }
+.ocharts[hidden] { display: none; }
+.ocharts #ch-serie { grid-area: serie; }
+.ocharts #ch-eta { grid-area: eta; }
+.ocharts #ch-change { grid-area: change; }
+.ocharts .chart { margin-top: 20px; }
+.ocharts .chart h3 { font-family: var(--serif); font-size: 18px; line-height: 1.2; margin-bottom: 4px; }
+@media (max-width: 760px) { .ocharts { grid-template-columns: minmax(0, 1fr); grid-template-areas: "serie" "eta" "change"; } }

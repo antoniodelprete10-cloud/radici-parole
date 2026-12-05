@@ -918,6 +918,7 @@
     var prev = S.mode; S.mode = m; if (prev !== m) S.sel = null;
     tabs.forEach(function (b) { var on = b.dataset.mode === m; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
     $$(".pane").forEach(function (p) { p.hidden = p.id !== "pane-" + m; });
+    $("#ocharts").hidden = m !== "oggi";
     $("#sheet").hidden = true; $("#stvis").hidden = true; $("#mwords").hidden = m !== "parole"; hideTip(); places = []; clearChoro(); gRoute.selectAll("*").remove(); gMark.selectAll("*").remove(); schedule();
     if (m === "parole") { if (S.word) { home = viewFor(D.atl[curWord().atlante].locs, curWord().atlante === "alt" ? 6 : 1); renderWord(); goHome(600); } }
     else if (m === "lingue") renderLingue(); else renderOggi();
@@ -1011,7 +1012,7 @@
     clearTimeout(window.__rz); window.__rz = setTimeout(function () {
       if (!D.stati) return; var w = $("#mapwrap").getBoundingClientRect().width; if (w === lastW) return; lastW = w;
       size(); drawBase(); if (S.mode === "parole" && S.word) home = viewFor(D.atl[curWord().atlante].locs, curWord().atlante === "alt" ? 6 : 1);
-      svg.call(zoom.transform, home); place(); if (S.mode === "oggi") { chartSerie(); chartChange(); }
+      svg.call(zoom.transform, home); place(); if (S.mode === "oggi") { chartSerie(); chartChange(); chartEta(); }
     }, 150);
   });
 })();
