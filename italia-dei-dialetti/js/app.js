@@ -146,17 +146,37 @@
       if (sel) w *= 1.15;
       var g = r + 4;
       var opts = [[c.x + g, c.y - h / 2, "start"], [c.x - g - w, c.y - h / 2, "end"], [c.x - w / 2, c.y - h - g, "middle"], [c.x - w / 2, c.y + g - 2, "middle"]];
-      if (c.center) { w = c.t.length * 6.6 + 6; opts = [[c.x - w / 2, c.y - h / 2, "middle"], [c.x - w / 2, c.y - h - 4, "middle"], [c.x - w / 2, c.y + 4, "middle"]]; }
+      if (c.center) {
+        var isArea = c.cls.indexOf("area-l") >= 0;
+        w = isArea ? c.t.length * 7.2 + 6 : c.t.length * 6.6 + 6;
+        opts = [[c.x - w / 2, c.y - h / 2, "middle"], [c.x - w / 2, c.y - h - 4, "middle"], [c.x - w / 2, c.y + 4, "middle"]];
+        // nomi dei dialetti: se il punto è occupato, si spostano di lato e una linea li collega all'area
+        // quanto lontano si può spostare un nome dipende dallo zoom: sull'Italia intera niente linee
+        if (isArea) (T.k < 1.6 ? [] : T.k < 3 ? [20, 30] : [20, 30, 44]).forEach(function (d) {
+          [[0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1]].forEach(function (v) {
+            var cx = c.x + v[0] * (d + w / 2), cy = c.y + v[1] * d;
+            opts.push([cx - w / 2, cy - h / 2, "middle", true]);
+          });
+        });
+      }
       for (var i = 0; i < opts.length; i++) {
         var b = [opts[i][0], opts[i][1], opts[i][0] + w, opts[i][1] + h];
         if (b[0] < 2 || b[2] > W - 52 || b[1] < 2 || b[3] > H - 2) continue;
-        if (sel || free(b)) { take(b); out.push({ c: c, b: b, a: opts[i][2] }); return; }
+        if (sel || free(b)) { take(b); out.push({ c: c, b: b, a: opts[i][2], lead: !!opts[i][3] }); return; }
       }
     });
     gLbl.selectAll("text").data(out, function (o) { return o.c.key; }).join("text")
       .attr("class", function (o) { return o.c.cls; })
       .attr("x", function (o) { return o.a === "start" ? o.b[0] : o.a === "end" ? o.b[2] : (o.b[0] + o.b[2]) / 2; })
       .attr("y", function (o) { return o.b[1] + 12; }).attr("text-anchor", function (o) { return o.a; }).text(function (o) { return o.c.t; });
+    var leads = out.filter(function (o) { return o.lead; });
+    gLbl.selectAll("line.lead").data(leads, function (o) { return o.c.key; }).join("line").attr("class", "lead")
+      .attr("x1", function (o) { return o.c.x; }).attr("y1", function (o) { return o.c.y; })
+      .attr("x2", function (o) { return Math.max(o.b[0] + 4, Math.min(o.c.x, o.b[2] - 4)); })
+      .attr("y2", function (o) { var my = (o.b[1] + o.b[3]) / 2; return Math.abs(my - o.c.y) < 4 ? my : (my > o.c.y ? o.b[1] + 2 : o.b[3] - 2); })
+      .lower();
+    gLbl.selectAll("circle.lead-pt").data(leads, function (o) { return o.c.key; }).join("circle").attr("class", "lead-pt").attr("r", 1.8)
+      .attr("cx", function (o) { return o.c.x; }).attr("cy", function (o) { return o.c.y; });
   }
   function drawPin(take) {
     if (!PIN) return;
@@ -679,7 +699,7 @@
     drawItems((A.isole || []).filter(function () { return !dim("minoranze"); }).map(function (e, i) {
       var q = proj([e.lon, e.lat]); return { key: "is" + i, o: { x: q[0], y: q[1] }, colors: ["--ink"], label: e.lettera, lcls: "wl isola-l", pr: 6, tip: "<b>Isola linguistica</b>" + esc(e.lingua) + " · posizione dalla carta TCI-CNR" };
     }));
-    places = A.etichette.filter(function (e) { return e.tipo === "area" && !dim(e.famiglia); }).map(function (e) { var q = proj([e.lon, e.lat]); return { t: e.nome, x: q[0], y: q[1], cls: "place area-l" }; })
+    places = A.etichette.filter(function (e) { return e.tipo === "area" && !dim(e.famiglia); }).map(function (e) { var q = proj([e.lon, e.lat]); return { t: e.nome.toUpperCase(), x: q[0], y: q[1], cls: "place area-l" }; })
       .concat([].concat.apply([], A.isoglosse.map(function (l) { return [l.linea[0], l.linea[l.linea.length - 1]].map(function (c) { var a = proj(c); return { t: l.nome, x: a[0], y: a[1], cls: "place iso-l", pr: -8 }; }); })));
     layout();
     var isoU = []; A.isoglosse.forEach(function (l) { if (!isoU.some(function (u) { return u.nome === l.nome; })) isoU.push(l); });
