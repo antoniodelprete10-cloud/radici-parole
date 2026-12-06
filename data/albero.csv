@@ -6,7 +6,7 @@ celtico;ie;Celtico;2;ramo;;Il ramo delle lingue dei Celti
 gallico;celtico;Gallico;3;fonte;;Lingua dei Galli, insediati nella Pianura Padana prima della conquista romana
 germanico;ie;Germanico;2;ramo;;Il ramo delle lingue dei popoli germanici
 gotico;germanico;Gotico;3;fonte;;Lingua degli Ostrogoti, che regnano in Italia dal 493 al 553
-longobardo;germanico;Longobardo;3;fonte;;I Longobardi arrivano nel 568; il regno cade nel 774, i ducati del Sud durano più a lungo
+longobardo;germanico;Longobardo;3;fonte;;I Longobardi arrivano nel 568: il regno cade nel 774, i ducati del Sud durano più a lungo
 francone;germanico;Francone;3;fonte;;Lingua dei Franchi, che sconfiggono i Longobardi nel 774
 italico;ie;Italico;2;ramo;;Il ramo delle lingue dell'Italia antica
 oscoumbro;italico;Osco-umbro;3;fonte;;Lingue di sanniti, oschi e umbri nell'Italia centro-meridionale
@@ -14,11 +14,15 @@ latfal;italico;Latino-falisco;3;ramo;;Il gruppo del latino e del falisco, parlat
 latino;latfal;Latino;4;ramo;;La lingua di Roma, che si diffonde con l'espansione della Repubblica e dell'Impero
 parlato;latino;Latino parlato;5;ramo;;Il latino di tutti i giorni, da cui nascono le lingue romanze
 francese;parlato;Francese e provenzale;6;romanza;;Lingue romanze d'oltralpe
-settentrionali;parlato;Dialetti settentrionali;6;italia;1;Gallo-italici e veneti
-friulani;parlato;Friulano e ladino;6;italia;2;Friuli, Dolomiti e alcune valli alpine
-toscani;parlato;Dialetti toscani;6;italia;3;Dal fiorentino nasce l'italiano
-centromerid;parlato;Dialetti centro-meridionali;6;italia;4;Dal Lazio e dalle Marche fino alla Sicilia
-sardi;parlato;Sardo;6;italia;5;Logudorese e campidanese
+galloit;parlato;Gallo-italico;6;italia;1;Piemontese, ligure, lombardo, emiliano e romagnolo
+veneto;parlato;Veneto;6;italia;1;Dal Garda a Trieste, con il triestino e il giuliano
+ladino;parlato;Ladino;6;italia;2;Nelle valli dolomitiche e nel Cadore
+friulano;parlato;Friulano;6;italia;2;Gran parte del Friuli, con la Carnia
+toscano;parlato;Toscano;6;italia;3;Dal fiorentino nasce l'italiano
+mediano;parlato;Mediano;6;italia;4;Umbria, Marche centrali e Lazio, con il romanesco
+meridint;parlato;Meridionale intermedio;6;italia;4;Dall'Abruzzo alla Calabria settentrionale, con il napoletano
+meridest;parlato;Meridionale estremo;6;italia;4;Sicilia, Calabria centro-meridionale e Salento
+sardo;parlato;Sardo;6;italia;5;Logudorese e campidanese, con sassarese e gallurese a nord, vicini al corso
 spagnolo;parlato;Spagnolo e catalano;6;romanza;;Lingue romanze della penisola iberica
 greco;ie;Greco;2;ramo;;Il ramo greco
 grecoant;greco;Greco antico;3;fonte;;La lingua delle colonie della Magna Grecia e della Sicilia
