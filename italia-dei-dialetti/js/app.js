@@ -13,7 +13,7 @@
   var norm = function (s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); };
   var slug = function (s) { return norm(s).replace(/ /g, "-"); };
   function km(a, b) { var r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r; var h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); }
-  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); }
+  function getJSON(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }); }
   var TC = ["--t1", "--t2", "--t3", "--t4", "--t5", "--t6", "--t7", "--t8", "--t9", "--t10"];
   var CTX = { fam: "in famiglia", ami: "con gli amici", est: "con gli estranei" };
   var TUT = [["almeno_una", "Almeno una"], ["sardo", "Sardo"], ["friulano", "Friulano"], ["francoprovenzale", "Francoprovenzale"], ["sloveno_croato", "Sloveno o croato"], ["ladino", "Ladino"], ["occitano", "Occitano"], ["greco", "Greco"], ["catalano", "Catalano"], ["albanese", "Albanese"]];
