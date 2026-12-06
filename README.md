@@ -8,6 +8,7 @@ Pagina indice con anteprime e snippet: https://antoniodelprete10-cloud.github.io
 | Grafico 2 – Le radici delle nostre parole | https://antoniodelprete10-cloud.github.io/radici-parole/ondate/ | data/albero.csv, data/ondate.csv, data/influssi.csv, data/parole.csv |
 | Grafico 3 – Il tramonto dei dialetti | https://antoniodelprete10-cloud.github.io/radici-parole/dialetti/ | data/dialetto.csv |
 | Grafico 4 – Le lingue da proteggere | https://antoniodelprete10-cloud.github.io/radici-parole/minoranze/ | data/minoranze.csv, data/regioni.geojson |
+| Grafico 5 – Lingue e dialetti in Italia, i gruppi (interattivo) | https://antoniodelprete10-cloud.github.io/radici-parole/gruppi/ | data/gruppi.json (dalla carta TCI-CNR, CC BY-SA 4.0) |
 
 ## Fonti
 - Grafico 1: aree dialettali da «Linguistic map of Italy», Wikimedia Commons (classificazione di Pellegrini, CC BY-SA 4.0: la carta derivata e i suoi dati sono sotto la stessa licenza); Istat 2015 e 2024 (CC BY 4.0); confini Istat via Openpolis (CC BY 4.0); Natural Earth. Isoglosse indicative. Dettagli in `italia-dei-dialetti/README.md`.
@@ -56,3 +57,11 @@ Ogni snippet contiene l'iframe e lo script inline che adatta l'altezza e passa i
 </script>
 ```
 
+### Grafico 5 – Lingue e dialetti in Italia, i gruppi
+
+```html
+<iframe src="https://antoniodelprete10-cloud.github.io/radici-parole/gruppi/" width="100%" height="960" frameborder="0" scrolling="no" title="Lingue e dialetti in Italia, i gruppi"></iframe>
+<script>
+(function(){if(window.__radarQNv2)return;window.__radarQNv2=1;var O="https://antoniodelprete10-cloud.github.io";var MQ=window.matchMedia("(prefers-color-scheme:dark)");function frames(){return Array.prototype.filter.call(document.getElementsByTagName("iframe"),function(f){return(f.getAttribute("src")||"").indexOf(O+"/")===0;});}function theme(){var t=document.documentElement.getAttribute("data-theme");return t==="dark"||t==="light"?t:(MQ.matches?"dark":"light");}function bgOf(el){for(;el&&el.nodeType===1;el=el.parentElement){var c=getComputedStyle(el).backgroundColor;if(c&&c !=="transparent"&&!/rgba\([^)]*,\s*0\)$/.test(c))return c;}return null;}function send(f){try{f.contentWindow.postMessage({sentinel:"radar-qn",type:"theme",theme:theme(),bg:bgOf(f.parentElement)},O);}catch(e){}}function sendAll(){frames().forEach(send);}window.addEventListener("message",function(e){if(e.origin !==O)return;var d=e.data;if(!d||d.sentinel !=="radar-qn"||d.type !=="height")return;frames().forEach(function(f){if(f.contentWindow !==e.source)return;var h=Math.ceil(+d.height);if(h > 0&&20000 > h)f.style.height=h+"px";send(f);});});new MutationObserver(function(){sendAll();setTimeout(sendAll,400);}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});if(MQ.addEventListener)MQ.addEventListener("change",sendAll);})();
+</script>
+```

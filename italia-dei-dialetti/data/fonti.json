@@ -1,1 +1,56 @@
-{"istat-2024":{"t":"L’uso della lingua italiana, dei dialetti e delle lingue straniere – Anno 2024 (report e tavole)","u":"https://www.istat.it/comunicato-stampa/luso-della-lingua-italiana-dei-dialetti-e-delle-lingue-straniere-anno-2024/","l":"CC BY 4.0","c":"Utilizzabile commercialmente"},"istat-2015":{"t":"L’uso della lingua italiana, dei dialetti e di altre lingue in Italia – Anno 2015 (report e tavole)","u":"https://www.istat.it/it/archivio/207961","l":"CC BY 4.0","c":"Utilizzabile commercialmente"},"istat-cultura":{"t":"Cultura e tempo libero (Storie di dati)","u":"https://www.istat.it/?p=123918","l":"CC BY 4.0","c":"Utilizzabile commercialmente"},"wikimedia-aree":{"t":"Linguistic map of Italy (SVG)","u":"https://commons.wikimedia.org/wiki/File:Linguistic_map_of_Italy.svg","l":"CC BY-SA 4.0 (il raster da cui deriva: CC BY-SA 3.0)","c":"Utilizzabile a determinate condizioni"},"normattiva-482":{"t":"Legge 15 dicembre 1999, n. 482, «Norme in materia di tutela delle minoranze linguistiche storiche»","u":"https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1999-12-15;482","l":"Testo normativo escluso dalla protezione (art. 5 della legge 633/1941)","c":"Utilizzabile commercialmente"},"natural-earth":{"t":"Admin 0 Countries, Lakes 1:10m","u":"https://www.naturalearthdata.com","l":"Pubblico dominio","c":"Utilizzabile commercialmente"},"openpolis":{"t":"geojson-italy: confini di regioni e comuni","u":"https://github.com/openpolis/geojson-italy","l":"CC BY 4.0 (mantenere l’attribuzione a Istat)","c":"Utilizzabile commercialmente"},"font":{"t":"Newsreader, Libre Franklin","u":"https://github.com/google/fonts","l":"SIL Open Font License 1.1","c":"Utilizzabile commercialmente"},"d3":{"t":"D3.js 7.9.0","u":"https://d3js.org","l":"ISC","c":"Utilizzabile commercialmente"}}
+{
+ "tci-aree": {
+  "t": "Lingue e dialetti in Italia (Touring Club Italiano – Cnr, Atlante tematico 1989-1992, tavola CART-TEM-095)",
+  "u": "https://commons.wikimedia.org/wiki/File:Lingue_e_dialetti_in_Italia_-_Touring_Club_Italiano_-_CNR.jpg",
+  "l": "CC BY-SA 4.0",
+  "c": "Utilizzabile a determinate condizioni (attribuzione, stessa licenza per le elaborazioni)"
+ },
+ "istat-2024": {
+  "t": "L’uso della lingua italiana, dei dialetti e delle lingue straniere – Anno 2024 (report e tavole)",
+  "u": "https://www.istat.it/comunicato-stampa/luso-della-lingua-italiana-dei-dialetti-e-delle-lingue-straniere-anno-2024/",
+  "l": "CC BY 4.0",
+  "c": "Utilizzabile commercialmente"
+ },
+ "istat-2015": {
+  "t": "L’uso della lingua italiana, dei dialetti e di altre lingue in Italia – Anno 2015 (report e tavole)",
+  "u": "https://www.istat.it/it/archivio/207961",
+  "l": "CC BY 4.0",
+  "c": "Utilizzabile commercialmente"
+ },
+ "istat-cultura": {
+  "t": "Cultura e tempo libero (Storie di dati)",
+  "u": "https://www.istat.it/?p=123918",
+  "l": "CC BY 4.0",
+  "c": "Utilizzabile commercialmente"
+ },
+ "normattiva-482": {
+  "t": "Legge 15 dicembre 1999, n. 482, «Norme in materia di tutela delle minoranze linguistiche storiche»",
+  "u": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1999-12-15;482",
+  "l": "Testo normativo escluso dalla protezione (art. 5 della legge 633/1941)",
+  "c": "Utilizzabile commercialmente"
+ },
+ "natural-earth": {
+  "t": "Admin 0 Countries, Lakes 1:10m",
+  "u": "https://www.naturalearthdata.com",
+  "l": "Pubblico dominio",
+  "c": "Utilizzabile commercialmente"
+ },
+ "openpolis": {
+  "t": "geojson-italy: confini di regioni e comuni",
+  "u": "https://github.com/openpolis/geojson-italy",
+  "l": "CC BY 4.0 (mantenere l’attribuzione a Istat)",
+  "c": "Utilizzabile commercialmente"
+ },
+ "font": {
+  "t": "Newsreader, Libre Franklin",
+  "u": "https://github.com/google/fonts",
+  "l": "SIL Open Font License 1.1",
+  "c": "Utilizzabile commercialmente"
+ },
+ "d3": {
+  "t": "D3.js 7.9.0",
+  "u": "https://d3js.org",
+  "l": "ISC",
+  "c": "Utilizzabile commercialmente"
+ }
+}

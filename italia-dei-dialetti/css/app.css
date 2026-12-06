@@ -227,7 +227,7 @@ dialog::backdrop { background: rgba(0,0,0,.35); }
 .st-scale { margin: 0 0 10px; }
 .idcard td.f small.lvl, #cmp-out td.f small.lvl { font-family: var(--sans); font-weight: 400; white-space: nowrap; }
 #cmp-out td.f small.lvl { display: block; font-size: 11px; color: var(--ink-2); }
-.area { stroke: var(--land); stroke-width: .35; vector-effect: non-scaling-stroke; stroke-linejoin: round; cursor: pointer; transition: opacity .3s; }
+.area { fill-rule: evenodd; stroke: var(--land); stroke-width: .35; vector-effect: non-scaling-stroke; stroke-linejoin: round; cursor: pointer; transition: opacity .3s; }
 .area.dim { opacity: .18; }
 .legend li.off { opacity: .45; }
 #aree-leg li[data-f] { cursor: pointer; }
@@ -262,12 +262,17 @@ dialog::backdrop { background: rgba(0,0,0,.35); }
 .stepnav .btn { flex: 1 1 auto; }
 .stepnav #st-prev { flex: 0 0 auto; }
 
-.iso { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.iso { fill: none; stroke: var(--red); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .iso:hover { stroke-width: 2.6; cursor: help; }
 text.area-l { font-family: var(--serif); font-style: italic; font-size: 13px; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
-text.iso-l { font-family: var(--sans); font-weight: 700; font-size: 11px; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+text.iso-l { font-family: var(--sans); font-weight: 700; font-size: 11px; fill: var(--red); paint-order: stroke; stroke: var(--bg); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
 text.ex-l { font-family: var(--serif); font-style: italic; }
-.sw.isosw { background: none; border-top: 2px dashed var(--ink); border-radius: 0; height: 0; margin-top: 6px; }
+.sw.isosw { background: none; border-top: 2px solid var(--red); border-radius: 0; height: 0; margin-top: 6px; }
+.sw.isolasw { background: var(--ink); border-radius: 50%; width: 9px; height: 9px; margin: 3px 2px 0; }
+text.isola-l { font-family: var(--sans); font-weight: 700; font-size: 10px; }
+.isodet { margin: 8px 0; font-size: 13px; }
+.isodet summary { cursor: pointer; font-weight: 600; }
+.isolel { color: var(--ink-2); margin: 8px 0 0; line-height: 1.5; }
 .isodl { margin: 8px 0; font-size: 13px; }
 .isodl dt { font-weight: 700; margin-top: 6px; }
 .isodl dd { margin: 0; color: var(--ink-2); }

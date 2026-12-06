@@ -552,7 +552,13 @@
     var f = D.aree.features.find(function (x) { return x.properties.codice === c.area; });
     if (!f) return null;
     var fam = D.aree.famiglie.find(function (x) { return x.id === f.properties.famiglia; });
-    return { gruppo: f.properties.nome, famiglia: fam, transizione: c.area.indexOf("-") > 0 };
+    // varietà locale più vicina tra i nomi della carta (entro 60 km), di preferenza della stessa famiglia
+    var vv = null, bd = 60;
+    (D.aree.etichette || []).forEach(function (e) { var k = km(e, c) * (e.famiglia === fam.id ? 1 : 1.6); if (k < bd) { bd = k; vv = e; } });
+    // isola linguistica segnata dalla carta entro 8 km
+    var il = null, bi = 8;
+    (D.aree.isole || []).forEach(function (e) { var k = km(e, c); if (k < bi) { bi = k; il = e; } });
+    return { gruppo: f.properties.nome, famiglia: fam, transizione: c.area.indexOf("-") > 0, varieta: vv ? vv.nome : null, isola: il ? il.lingua : null };
   }
   function idcard(c) {
     S.comune = c; writeHash();
@@ -561,9 +567,9 @@
     var reg = regionOf(c), ar = areaOfComune(c);
     var rr = reg && D.istat.reg.find(function (x) { return +x.codice === +reg.code; });
     var tu = reg && D.istat.tut.find(function (x) { return +x.codice === +reg.code; });
-    var areaHtml = "<h4>Area linguistica <span class=\"lvl\">classificazione di Pellegrini, schema per comune</span></h4>" + (ar ?
-      '<p class="id-area"><span class="sw" style="background:var(' + FAMC[ar.famiglia.id] + ')"></span><b>' + esc(ar.famiglia.nome) + "</b><br>" + esc(ar.gruppo) + (ar.famiglia.esempi ? '<br><small class="lvl">Varietà dell’area: ' + esc(ar.famiglia.esempi) + "</small>" : "") + "</p>" +
-      '<p class="lvl">Ogni comune ha l’area che ne copre la maggior parte del territorio. Dentro un’area le parlate cambiano da paese a paese' + (ar.transizione ? "; questo comune è in una zona di transizione" : "") + "</p>"
+    var areaHtml = "<h4>Area linguistica <span class=\"lvl\">carta Touring Club Italiano – Cnr, schema per comune</span></h4>" + (ar ?
+      '<p class="id-area"><span class="sw" style="background:var(' + FAMC[ar.famiglia.id] + ')"></span><b>' + esc(ar.famiglia.nome) + "</b><br>" + esc(ar.gruppo) + (ar.varieta ? '<br><small class="lvl">Varietà indicata dalla carta nella zona: <i>' + esc(ar.varieta.toLowerCase()) + "</i></small>" : "") + (ar.isola ? '<br><small class="lvl">Nei dintorni la carta segna un’isola linguistica: ' + esc(ar.isola.toLowerCase()) + "</small>" : "") + (ar.famiglia.esempi ? '<br><small class="lvl">Varietà dell’area: ' + esc(ar.famiglia.esempi) + "</small>" : "") + "</p>" +
+      '<p class="lvl">Ogni comune ha l’area che ne copre la maggior parte del territorio. Dentro un’area le parlate cambiano da paese a paese' + (ar.transizione ? "; questo comune è in un’area mista, di complessa classificazione" : "") + "</p>"
       : "<p>Il comune non è attribuito a nessuna area nella carta di riferimento</p>");
     var regHtml = rr ? "<h4>" + esc(rr.regione) + ' <span class="lvl">dato regionale, non comunale, Istat 2024</span></h4><p>Il <b>' + fmt1(R.num(rr.fam_dia)) + "%</b> delle persone di 6 anni e più parla solo o soprattutto dialetto in famiglia; il " + fmt1(R.num(rr.fam_alt)) + "% alterna italiano e dialetto" +
       (tu && R.num(tu.almeno_una) ? ". Il " + fmt1(R.num(tu.almeno_una)) + "% conosce almeno una lingua di minoranza tutelata" : "") + "</p>" : "";
@@ -613,7 +619,7 @@
     y = top;
     var ar = areaOfComune(c);
     if (ar) {
-      x.fillStyle = "#6b6b6b"; x.font = "400 " + Math.round(24 * S1) + "px 'Libre Franklin', Arial"; x.fillText("Area linguistica (classificazione di Pellegrini)", cx, y, colW);
+      x.fillStyle = "#6b6b6b"; x.font = "400 " + Math.round(24 * S1) + "px 'Libre Franklin', Arial"; x.fillText("Area linguistica (carta Touring Club Italiano – Cnr)", cx, y, colW);
       var col = getComputedStyle(document.documentElement).getPropertyValue(FAMC[ar.famiglia.id]).trim() || "#1f4fd1";
       x.fillStyle = col; x.fillRect(cx, y + 26 * S1, 28 * S1, 28 * S1);
       x.fillStyle = "#0c0c0c"; x.font = "700 " + Math.round(48 * S1) + "px Newsreader, Georgia, serif"; x.fillText(ar.famiglia.nome, cx + 42 * S1, y + 54 * S1, colW - 42 * S1);
@@ -629,7 +635,7 @@
     }
     x.strokeStyle = "#e3e3e3"; x.beginPath(); x.moveTo(pad, h - pad - 54 * S1); x.lineTo(w - pad, h - pad - 54 * S1); x.stroke();
     x.fillStyle = "#6b6b6b"; x.font = "400 " + Math.round(19 * S1) + "px 'Libre Franklin', Arial";
-    var used = ar ? ["Wikimedia Commons, «Linguistic map of Italy» (Mikima e altri), CC BY-SA 4.0"] : [];
+    var used = ar ? ["Touring Club Italiano – Cnr, «Lingue e dialetti in Italia» (1989-1992), CC BY-SA 4.0"] : [];
     wrap(x, "Fonti: " + (used.length ? used.join("; ") + "; " : "") + "Istat, CC BY 4.0. Elaborazione Radar – QN. " + location.href.split("#")[0], pad, h - pad - 26 * S1, w - pad * 2, 24 * S1);
     return cv;
   }
@@ -666,29 +672,35 @@
     // fasci di isoglosse: segmenti indicativi, tratteggiati
     var isoP = function (l) { return "M" + l.linea.map(function (c) { return proj(c).join(","); }).join("L"); };
     gArea.selectAll("path.iso").data(A.isoglosse, function (l) { return l.nome; }).join("path").attr("class", "iso").attr("d", isoP)
-      .on("pointermove", function (e, l) { showTip(e, "<b>Linea " + esc(l.nome) + "</b>" + esc(l.descrizione) + ". Tracciato indicativo"); }).on("pointerleave", hideTip);
+      .on("pointermove", function (e, l) { showTip(e, "<b>Isoglossa " + esc(l.nome) + "</b>" + esc(l.descrizione)); }).on("pointerleave", hideTip)
+      .on("click", function (e, l) { e.stopPropagation(); showTip(e, "<b>Isoglossa " + esc(l.nome) + "</b>" + esc(l.descrizione)); });
     // esempi di varietà: nei comuni che danno il nome (con un punto) o come etichette d'area
-    drawItems(A.etichette.filter(function (e) { return e.tipo === "comune" && !dim(e.famiglia); }).map(function (e, i) {
-      var q = proj([e.lon, e.lat]); return { key: "ex" + i, o: { x: q[0], y: q[1] }, colors: ["--ink"], label: e.nome, lcls: "wl ex-l", pr: 2, tip: "<b>" + esc(e.nome) + "</b>" + esc(e.base) };
+    // isole linguistiche: i simboli della carta, con la stessa lettera
+    drawItems((A.isole || []).filter(function () { return !dim("minoranze"); }).map(function (e, i) {
+      var q = proj([e.lon, e.lat]); return { key: "is" + i, o: { x: q[0], y: q[1] }, colors: ["--ink"], label: e.lettera, lcls: "wl isola-l", pr: 6, tip: "<b>Isola linguistica</b>" + esc(e.lingua) + " · posizione dalla carta TCI-CNR" };
     }));
     places = A.etichette.filter(function (e) { return e.tipo === "area" && !dim(e.famiglia); }).map(function (e) { var q = proj([e.lon, e.lat]); return { t: e.nome, x: q[0], y: q[1], cls: "place area-l" }; })
-      .concat(A.isoglosse.map(function (l) { var a = proj(l.linea[0]), b = proj(l.linea[l.linea.length - 1]); return { t: l.nome, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, cls: "place iso-l", pr: -8 }; }));
+      .concat([].concat.apply([], A.isoglosse.map(function (l) { return [l.linea[0], l.linea[l.linea.length - 1]].map(function (c) { var a = proj(c); return { t: l.nome, x: a[0], y: a[1], cls: "place iso-l", pr: -8 }; }); })));
     layout();
-    info.innerHTML = '<p class="pane-x">Le grandi aree linguistiche italiane secondo la classificazione di Giovan Battista Pellegrini, comune per comune, con alcuni esempi di varietà locali. È uno schema: i confini tra dialetti sono graduali, e in molti comuni convivono più parlate</p>' +
+    var isoU = []; A.isoglosse.forEach(function (l) { if (!isoU.some(function (u) { return u.nome === l.nome; })) isoU.push(l); });
+    var ISOLE = {}; (A.isole || []).forEach(function (e) { ISOLE[e.lettera] = e.lingua; });
+    info.innerHTML = '<p class="pane-x">Le aree linguistiche italiane secondo la carta «Lingue e dialetti in Italia» del Touring Club Italiano e del Cnr, comune per comune, con i nomi delle varietà locali, le isoglosse e le isole linguistiche. È uno schema: i confini tra dialetti sono graduali, e in molti comuni convivono più parlate</p>' +
       '<ul class="legend" id="aree-leg">' + A.famiglie.map(function (f) {
         return '<li role="button" tabindex="0" data-f="' + f.id + '" aria-pressed="' + (S.sel === f.id) + '"' + (dim(f.id) ? ' class="off"' : "") + '><span class="sw" style="background:var(' + FAMC[f.id] + ')"></span><span>' + esc(f.nome) + (f.esempi ? ' <span class="ex">' + esc(f.esempi) + "</span>" : "") + '</span><span class="n">' + R.fmt(f.comuni, 0) + "</span></li>";
-      }).join("") + '<li aria-disabled="true"><span class="sw hatch"></span><span>Zone di transizione tra due aree</span><span class="n"></span></li>' +
-      '<li aria-disabled="true"><span class="sw isosw"></span><span>Fasci di isoglosse, tracciato indicativo</span><span class="n"></span></li></ul>' +
-      '<dl class="isodl">' + A.isoglosse.map(function (l) { return "<dt>" + esc(l.nome) + "</dt><dd>" + esc(l.descrizione) + "</dd>"; }).join("") + "</dl>" +
-      '<p class="note">Numero di comuni per area; tocca un’area per evidenziarla. Aree: elaborazione Radar della carta «Linguistic map of Italy» di Wikimedia Commons (Mikima, Susana Freixeiro e altri), licenza CC BY-SA 4.0, riusabile alle stesse condizioni; a ogni comune è assegnata l’area che ne copre la maggior parte del territorio. Le linee delle isoglosse non sono il loro tracciato reale, che non abbiamo con licenza libera: uniscono i due comuni che danno il nome a ciascun fascio. Gli esempi sono posti nel comune che dà il nome alla varietà o, per i nomi regionali, al centro dei comuni dell’area nella regione o provincia</p>';
+      }).join("") + '<li aria-disabled="true"><span class="sw hatch"></span><span>Aree miste di complessa classificazione</span><span class="n"></span></li>' +
+      '<li aria-disabled="true"><span class="sw isosw"></span><span>Isoglosse, con la lettera della carta</span><span class="n"></span></li>' +
+      '<li aria-disabled="true"><span class="sw isolasw"></span><span>Isole linguistiche</span><span class="n">' + R.fmt((A.isole || []).length, 0) + "</span></li></ul>" +
+      '<details class="isodet"><summary>Le isoglosse e le isole linguistiche</summary><dl class="isodl">' + isoU.map(function (l) { return "<dt>" + esc(l.nome) + "</dt><dd>" + esc(l.descrizione) + "</dd>"; }).join("") + "</dl>" +
+      '<p class="isolel">' + Object.keys(ISOLE).sort().map(function (k) { return "<b>" + esc(k) + "</b> " + esc(ISOLE[k].toLowerCase()); }).join(" · ") + "</p></details>" +
+      '<p class="note">Numero di comuni per area; tocca un’area per evidenziarla. Elaborazione Radar della carta «Lingue e dialetti in Italia» (Touring Club Italiano – Cnr, Atlante tematico 1989-1992), pubblicata dal Touring su Wikimedia Commons con licenza CC BY-SA 4.0, riusabile alle stesse condizioni. A ogni comune è assegnata l’area che ne copre la maggior parte del territorio sulla carta; le aree miste sono quelle che la carta segna a puntini. Isoglosse, nomi delle varietà e isole linguistiche sono ridisegnati nella posizione della carta, con un margine di errore di qualche chilometro. Non riportiamo le isofone tirolesi e due fasci dell’Italia centrale (la seconda linea C e la I–L), troppo intrecciati per ridisegnarli con certezza</p>';
     $$("#aree-leg li[data-f]").forEach(function (li) {
       var go = function () { S.sel = S.sel === li.dataset.f ? null : li.dataset.f; renderLingue(); writeHash(); };
       li.onclick = go; li.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
     });
     home = d3.zoomIdentity;
-    setNote("Aree: Wikimedia Commons, «Linguistic map of Italy» (Mikima e altri), CC BY-SA 4.0, classificazione di Pellegrini; isoglosse indicative; confini comunali Istat via Openpolis. Schema, non carta dialettologica");
+    setNote("Aree, isoglosse e isole linguistiche: carta «Lingue e dialetti in Italia», Touring Club Italiano – Cnr (1989-1992), CC BY-SA 4.0; confini comunali Istat via Openpolis. Schema, non carta dialettologica");
     var big = A.famiglie.slice().sort(function (a, b) { return b.comuni - a.comuni; });
-    $("#map").setAttribute("aria-label", "Mappa delle aree linguistiche italiane secondo la classificazione di Pellegrini, per comune, con le linee indicative Massa–Senigallia, Roma–Ancona, Taranto–Brindisi e Diamante–Cassano. L’area più estesa per numero di comuni è " + big[0].nome.toLowerCase() + " (" + big[0].comuni + " comuni)");
+    $("#map").setAttribute("aria-label", "Mappa delle aree linguistiche italiane secondo la carta del Touring Club Italiano e del Cnr, per comune, con " + isoU.length + " isoglosse e " + (A.isole || []).length + " isole linguistiche. L’area più estesa per numero di comuni è " + big[0].nome.toLowerCase() + " (" + big[0].comuni + " comuni)");
     R.scheduleHeight();
   }
   function renderLingue() {
@@ -953,7 +965,7 @@
   function openMethod(focus) {
     var dlg = $("#method"), F = D.registro || [];
     $("#method-body").innerHTML = '<button class="dlg-x" aria-label="Chiudi">×</button><h2 id="method-t">Fonti e metodo</h2>' +
-      "<p><b>Aree dei dialetti.</b> Dalla carta «Linguistic map of Italy» di Wikimedia Commons (Mikima e altri, CC BY-SA 4.0), basata sulla classificazione di Giovan Battista Pellegrini, riportata sui confini dei comuni. È uno schema: i dialetti cambiano gradualmente e le linee delle isoglosse sono indicative</p>" +
+      "<p><b>Aree dei dialetti.</b> Dalla carta «Lingue e dialetti in Italia» del Touring Club Italiano e del Cnr (Atlante tematico 1989-1992), pubblicata dal Touring su Wikimedia Commons con licenza CC BY-SA 4.0. Abbiamo georeferenziato la carta e assegnato a ogni comune l’area che ne copre la maggior parte del territorio; isoglosse, nomi delle varietà e isole linguistiche sono ridisegnati nella loro posizione. È uno schema: i dialetti cambiano gradualmente</p>" +
       "<p><b>Uso del dialetto.</b> Istat, indagini 2015 e 2024. I dati sono regionali, non per comune</p>" +
       "<p><b>Confini.</b> Istat via Openpolis (CC BY 4.0); Natural Earth</p>" +
       '<p class="note">Elaborazione Radar – QN. La carta delle aree e i dati che ne derivano si possono riusare con licenza CC BY-SA 4.0</p>';

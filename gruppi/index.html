@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lingue e dialetti in Italia – Radar QN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+  .g-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  @media (min-width: 680px) { .g-wrap { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
+  #map { position: relative; margin: 0; }
+  #map svg { display: block; touch-action: manipulation; }
+  .stato { fill: var(--rule); stroke: var(--bg); stroke-width: .6; }
+  .area { stroke: none; cursor: pointer; transition: opacity 220ms ease; }
+  .area.dim { opacity: .22; }
+  .area.sel { stroke: var(--ink); stroke-width: .7; vector-effect: non-scaling-stroke; }
+  .regione { fill: none; stroke: var(--bg); stroke-width: .8; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .iso { fill: none; stroke: var(--red); stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; pointer-events: stroke; cursor: help; }
+  .lab { pointer-events: none; paint-order: stroke; stroke: var(--bg); stroke-linejoin: round; }
+  .lab-g { font-family: var(--serif); font-weight: 700; font-style: italic; fill: var(--ink); stroke-width: 3.5px; }
+  .lab-v { font-family: var(--serif); font-style: italic; font-size: 12px; fill: var(--ink); stroke-width: 3px; }
+  .lab-i { font-family: var(--sans); font-weight: 700; font-size: 12px; fill: var(--red); stroke-width: 3px; }
+  .lab-o { fill: var(--ink-2); font-size: 11px; }
+  .lead { stroke: var(--ink-2); stroke-width: .75; }
+  .pt { fill: var(--ink); }
+  .isola circle { fill: var(--ink); stroke: var(--bg); stroke-width: 1; }
+  .isola text { font-family: var(--sans); font-weight: 700; font-size: 9.5px; fill: var(--bg); text-anchor: middle; pointer-events: none; }
+  .isola { cursor: help; }
+  /* pannello */
+  .panel h2 { font-size: 18px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+  .panel .sw { width: 14px; height: 14px; border-radius: 2px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .panel .n { font-size: 13px; color: var(--ink-2); margin: 0 0 10px; }
+  .panel p.tx { font-size: 15px; line-height: 1.45; margin: 0 0 14px; }
+  .panel h3 { font-size: 12px; font-weight: 700; color: var(--ink-2); margin: 16px 0 6px; letter-spacing: .01em; }
+  .back { font: inherit; font-size: 13px; font-weight: 600; color: var(--blue); background: none; border: 0; padding: 6px 0; cursor: pointer; }
+  .back:focus-visible, .gbtn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+  .chips li { font-family: var(--serif); font-style: italic; font-size: 14px; border: 1px solid var(--rule); border-radius: 2px; padding: 3px 7px; background: var(--tip-bg); }
+  .isodl { margin: 0; font-size: 13px; line-height: 1.35; }
+  .isodl div { display: grid; grid-template-columns: 34px 1fr; gap: 6px; padding: 3px 0; }
+  .isodl dt { font-weight: 700; color: var(--red); }
+  .isodl dd { margin: 0; }
+  .isl { font-size: 13px; margin: 0; line-height: 1.5; }
+  .glist { list-style: none; margin: 0; padding: 0; }
+  .glist h3 { margin-top: 12px; }
+  .gbtn { width: 100%; display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: center; font: inherit; font-size: 14px; color: var(--ink);
+          background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 7px 0; text-align: left; cursor: pointer; }
+  .gbtn:hover { background: var(--tip-bg); }
+  .gbtn .sw { width: 14px; height: 14px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .gbtn .c { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .hint { font-size: 13px; color: var(--ink-2); margin: 0 0 6px; }
+  .fade { animation: pf 240ms ease; }
+  @keyframes pf { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .fade { animation: none; } .area { transition: none; } }
+</style>
+</head>
+<body>
+<main class="radar">
+  <header>
+    <h1 class="r-title"><span>Lingue e dialetti in Italia</span><span id="t2">&nbsp;</span></h1>
+    <p class="r-sub">I gruppi dialettali comune per comune secondo la carta del Touring Club Italiano e del Cnr. Tocca un’area per vedere le sue varianti, le isoglosse e le isole linguistiche</p>
+  </header>
+  <div class="g-wrap">
+    <figure id="map"></figure>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </div>
+  <p class="r-note">A ogni comune è assegnato il gruppo che ne copre la maggior parte del territorio sulla carta; le aree tratteggiate sono quelle che la carta indica come miste. Isoglosse, varianti e isole linguistiche sono ridisegnate nella loro posizione, con un margine di qualche chilometro. È uno schema: i dialetti cambiano gradualmente</p>
+  <footer class="r-foot">
+    <span>Fonte: «Lingue e dialetti in Italia», Touring Club Italiano – Cnr, 1989-1992 (CC BY-SA 4.0); confini Istat via Openpolis</span>
+    <span>Elaborazione Radar – QN</span>
+  </footer>
+</main>
+<script>
+(function () {
+  var R = Radar;
+  var NUM = ["", "Un", "Due", "Tre", "Quattro", "Cinque", "Sei", "Sette", "Otto", "Nove", "Dieci", "Undici", "Dodici", "Tredici", "Quattordici", "Quindici", "Sedici", "Diciassette"];
+  // tinte: blu Radar e grigi, stessa scala nei due temi
+  function tint(hex, t) { var c = d3.rgb(hex); return d3.rgb(255 - (255 - c.r) * t, 255 - (255 - c.g) * t, 255 - (255 - c.b) * t).formatHex(); }
+  var BLU = "#1f4fd1", NERO = "#000000";
+  var COL = { GI: tint(BLU, .12), LO: tint(BLU, .22), ME: tint(BLU, .30), CA: tint(BLU, .38), VE: tint(BLU, .48), MX: tint(BLU, .62), FU: tint(BLU, .80), SL: tint(BLU, 1),
+              MI: tint(NERO, .12), TO: tint(NERO, .22), LA: tint(NERO, .35), SS: tint(NERO, .45), TI: tint(NERO, .55), GA: tint(NERO, .65), FP: tint(NERO, .75), PR: tint(NERO, .88) };
+  var TIPI = [["dialetti", "Dialetti italo-romanzi"], ["sardo", "Sardo"], ["minoranze", "Lingue di minoranza"]];
+  // dove scrivere i nomi dei gruppi nella prima schermata
+  var NOMI = { GI: [[9.25, 45.15, "Gallo-italico"]], VE: [[11.95, 45.55, "Veneto"]], FU: [[13.05, 46.17, "Friulano"]], TO: [[11.15, 43.35, "Toscano"]],
+               ME: [[12.75, 42.55, "Mediano"]], MI: [[15.4, 41.12, "Meridionale"], [15.4, 40.86, "intermedio"]], MX: [[14.2, 37.62, "Meridionale"], [14.2, 37.37, "estremo"]],
+               LO: [[9.05, 40.45, "Logudorese"]], CA: [[8.95, 39.45, "Campidanese"]] };
+
+  fetch("../data/gruppi.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("Dati non trovati"); return r.json(); }).then(function (D) {
+    var byId = new Map(D.gruppi.map(function (g) { return [g.id, g]; }));
+    d3.select("#t2").text((NUM[D.gruppi.length] || D.gruppi.length) + " gruppi e le loro varianti");
+    var sel = null;
+    var host = document.getElementById("map"), panel = d3.select("#panel");
+    var tip = R.tooltip(host);
+
+    // ---------- pannello ----------
+    function renderList() {
+      panel.html("").attr("class", "panel" + (R.reduced ? "" : " fade"));
+      panel.append("p").attr("class", "hint").text("Scegli un gruppo sulla carta o nell’elenco");
+      var ul = panel.append("div").attr("class", "glist");
+      TIPI.forEach(function (tp) {
+        ul.append("h3").text(tp[1]);
+        D.gruppi.filter(function (g) { return g.tipo === tp[0]; }).forEach(function (g) {
+          var b = ul.append("button").attr("type", "button").attr("class", "gbtn").on("click", function () { choose(g.id); });
+          b.append("span").attr("class", "sw").style("background", COL[g.id]);
+          b.append("span").text(g.nome);
+          b.append("span").attr("class", "c").text(R.fmt(g.comuni, 0) + " comuni");
+        });
+      });
+    }
+    function renderGroup(g) {
+      panel.html("").attr("class", "panel" + (R.reduced ? "" : " fade"));
+      panel.append("button").attr("type", "button").attr("class", "back").text("← Tutti i gruppi").on("click", function () { choose(null); });
+      var h = panel.append("h2"); h.append("span").attr("class", "sw").style("background", COL[g.id]); h.append("span").text(g.nome);
+      panel.append("p").attr("class", "n").text(R.fmt(g.comuni, 0) + (g.comuni === 1 ? " comune" : " comuni"));
+      panel.append("p").attr("class", "tx").text(g.testo);
+      var vv = D.varianti.filter(function (v) { return v.g === g.id; });
+      if (vv.length) {
+        panel.append("h3").text("Varianti sulla carta (" + vv.length + ")");
+        var ul = panel.append("ul").attr("class", "chips");
+        vv.forEach(function (v) { ul.append("li").text(v.t); });
+      }
+      var seen = {}, iso = D.isoglosse.filter(function (l) { if (l.g.indexOf(g.id) < 0 || seen[l.t]) return false; seen[l.t] = 1; return true; });
+      if (iso.length) {
+        panel.append("h3").text("Isoglosse che lo attraversano");
+        var dl = panel.append("dl").attr("class", "isodl");
+        iso.forEach(function (l) { var r = dl.append("div"); r.append("dt").text(l.t); r.append("dd").text(l.d); });
+      }
+      var il = D.isole.filter(function (e) { return e.g === g.id; });
+      if (il.length) {
+        panel.append("h3").text("Isole linguistiche");
+        var cnt = d3.rollups(il, function (v) { return v.length; }, function (e) { return e.t; }).sort(function (a, b) { return b[1] - a[1]; });
+        panel.append("p").attr("class", "isl").text(cnt.map(function (c) { return c[0].toLowerCase() + (c[1] > 1 ? " (" + c[1] + ")" : ""); }).join(", "));
+      }
+    }
+
+    // ---------- carta ----------
+    var S = null;
+    R.responsive(host, function (W, phase) {
+      var H = Math.round(Math.min(W * 1.12, 720));
+      var proj = d3.geoConicConformal().parallels([38, 46]).rotate([-12.5, 0])
+        .fitExtent([[6, 6], [W - 6, H - 6]], { type: "MultiPoint", coordinates: [[6.63, 45.1], [12.2, 47.09], [18.52, 40.11], [15.08, 36.65], [11.93, 36.73], [8.13, 39.0]] });
+      // disegno piano: il verso degli anelli non conta e nessuna area diventa "tutto il globo meno lei"
+      var path = d3.geoPath(d3.geoTransform({ point: function (x, y) { var q = proj([x, y]); this.stream.point(q[0], q[1]); } }));
+      var svg = d3.select(host).selectAll("svg").data([0]).join("svg").attr("width", W).attr("height", H).attr("role", "img");
+      svg.selectAll("*").remove();
+      svg.append("title").text("Carta dei " + D.gruppi.length + " gruppi linguistici italiani secondo il Touring Club Italiano e il Cnr. Il più esteso per numero di comuni è il " +
+        d3.greatest(D.gruppi, function (g) { return g.comuni; }).nome.toLowerCase());
+      var defs = svg.append("defs");
+      Object.keys(COL).forEach(function (k) {
+        var p = defs.append("pattern").attr("id", "mx-" + k).attr("patternUnits", "userSpaceOnUse").attr("width", 5).attr("height", 5).attr("patternTransform", "rotate(45)");
+        p.append("rect").attr("width", 5).attr("height", 5).attr("fill", COL[k]); p.append("rect").attr("width", 1.6).attr("height", 5).attr("fill", "#ffffff");
+      });
+      defs.append("clipPath").attr("id", "clipm").append("rect").attr("width", W).attr("height", H);
+      svg.append("rect").attr("width", W).attr("height", H).attr("fill", "transparent").on("click", function () { if (sel) choose(null); });
+      var root = svg.append("g").attr("clip-path", "url(#clipm)");
+      var zg = root.append("g");
+      zg.append("g").selectAll("path").data(D.stati).join("path").attr("class", "stato").attr("d", function (s) { return path(s.g); })
+        .on("click", function () { if (sel) choose(null); });
+      var areas = zg.append("g").selectAll("path").data(D.aree).join("path").attr("class", "area")
+        .attr("d", function (a) { return path(a.g); }).attr("fill-rule", "evenodd")
+        .on("click", function (e, a) { e.stopPropagation(); tip.hide(); choose(sel === a.c ? null : a.c); })
+        .on("pointermove", function (e, a) {
+          if (e.pointerType !== "mouse") return;
+          var g = byId.get(a.c), p = d3.pointer(e, host);
+          tip.show(R.tipHTML({ title: g.nome, value: R.fmt(g.comuni, 0), unit: "comuni", note: a.m ? "Area mista di complessa classificazione" : (sel ? "" : "Tocca per i dettagli") }), p[0], p[1]);
+        }).on("pointerleave", function () { tip.hide(); });
+      zg.append("g").selectAll("path").data(D.regioni).join("path").attr("class", "regione").attr("d", path);
+      var isoG = zg.append("g");
+      var labs = root.append("g");      // etichette in coordinate di schermo: dimensioni costanti con lo zoom
+      S = { svg: svg, zg: zg, areas: areas, isoG: isoG, labs: labs, proj: proj, path: path, W: W, H: H, k: 1, t: [0, 0] };
+      if (phase === "pre") svg.style("opacity", 0);
+      else if (phase === "play") svg.style("opacity", 0).transition().duration(R.DUR).ease(R.EASE).style("opacity", 1);
+      paint(false);
+    });
+
+    function placeLabels() {
+      var L = S.labs; L.selectAll("*").remove();
+      var k = S.k, t = S.t, taken = [];
+      function scr(lon, lat) { var q = S.proj([lon, lat]); return [q[0] * k + t[0], q[1] * k + t[1]]; }
+      function free(b) { return b[0] >= 2 && b[2] <= S.W - 2 && b[1] >= 2 && b[3] <= S.H - 2 && taken.every(function (o) { return b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3]; }); }
+      function text(cls, s, x, y, anchor, fs) {
+        var el = L.append("text").attr("class", "lab " + cls).attr("x", x).attr("y", y).attr("text-anchor", anchor || "start").style("font-size", fs ? fs + "px" : null).text(s);
+        return el;
+      }
+      if (!sel) {
+        var narrow = S.W < 420;
+        Object.keys(NOMI).forEach(function (id) {
+          NOMI[id].forEach(function (n) { var p = scr(n[0], n[1]); text("lab-g", n[2], p[0], p[1], "middle", narrow ? 11 : 14); });
+        });
+        return;
+      }
+      // isole linguistiche del gruppo
+      var il = D.isole.filter(function (e) { return e.g === sel; });
+      var gi = L.selectAll("g.isola").data(il).join("g").attr("class", "isola")
+        .attr("transform", function (e) { var p = scr(e.lon, e.lat); return "translate(" + p[0] + "," + p[1] + ")"; })
+        .on("pointerenter pointerdown", function (ev, e) { var p = scr(e.lon, e.lat); tip.show(R.tipHTML({ title: "Isola linguistica", note: e.t }), p[0], p[1]); })
+        .on("pointerleave", function () { tip.hide(); });
+      gi.append("circle").attr("r", 7.5); gi.append("text").attr("y", 3.4).text(function (e) { return e.k; });
+      il.forEach(function (e) { var p = scr(e.lon, e.lat); taken.push([p[0] - 8, p[1] - 8, p[0] + 8, p[1] + 8]); });
+      // posizionamento: prova attorno al punto, a distanza crescente; se si sposta, linea di richiamo
+      function put(lbl, cls, x, y, w, h, force) {
+        var R0 = [0, 12, 20, 30, 42, 56, 72], A0 = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+        for (var i = 0; i < R0.length; i++) for (var j = 0; j < (i ? A0.length : 1); j++) {
+          var cx = x + A0[j][0] * R0[i] * 1.6, cy = y + A0[j][1] * R0[i];
+          var b = [cx - w / 2 - 1, cy - h + 3, cx + w / 2 + 1, cy + 4];
+          if (free(b)) {
+            taken.push(b);
+            if (i) {
+              var ex = Math.max(b[0], Math.min(x, b[2])), ey = cy > y ? b[1] : b[3];
+              L.insert("line", ":first-child").attr("class", "lead").attr("x1", x).attr("y1", y).attr("x2", ex).attr("y2", ey);
+              L.insert("circle", ":first-child").attr("class", "pt").attr("cx", x).attr("cy", y).attr("r", 2);
+            }
+            return text(cls, lbl, cx, cy, "middle");
+          }
+        }
+        if (force) { taken.push([x - w / 2, y - h + 3, x + w / 2, y + 4]); return text(cls, lbl, x, y + 4, "middle"); }
+        return null;
+      }
+      // varianti del gruppo: tutte
+      D.varianti.filter(function (v) { return v.g === sel; }).forEach(function (v) {
+        var p = scr(v.lon, v.lat); put(v.t, "lab-v", p[0], p[1] + 4, v.t.length * 6.3, 13, true);
+      });
+      // lettere delle isoglosse alle due estremità
+      D.isoglosse.filter(function (l) { return l.g.indexOf(sel) >= 0; }).forEach(function (l) {
+        [l.l[0], l.l[l.l.length - 1]].forEach(function (c) { var p = scr(c[0], c[1]); put(l.t, "lab-i", p[0], p[1] - 6, l.t.length * 8 + 2, 12, true); });
+      });
+      // varianti dei gruppi vicini, in grigio, solo dove c'è posto
+      D.varianti.filter(function (v) { return v.g !== sel; }).forEach(function (v) {
+        var p = scr(v.lon, v.lat);
+        if (p[0] < 0 || p[1] < 0 || p[0] > S.W || p[1] > S.H) return;
+        var b = [p[0] - v.t.length * 3.1, p[1] - 9, p[0] + v.t.length * 3.1, p[1] + 4];
+        if (free(b)) { taken.push(b); text("lab-v lab-o", v.t, p[0], p[1], "middle"); }
+      });
+    }
+
+    function paint(animate) {
+      if (!S) return;
+      var g = sel && byId.get(sel);
+      S.areas.attr("fill", function (a) { return (a.m && sel === a.c) ? "url(#mx-" + a.c + ")" : COL[a.c]; })
+        .classed("dim", function (a) { return sel && a.c !== sel; }).classed("sel", function (a) { return sel && a.c === sel; });
+      // isoglosse del gruppo
+      var iso = sel ? D.isoglosse.filter(function (l) { return l.g.indexOf(sel) >= 0; }) : [];
+      S.isoG.selectAll("path").data(iso).join("path").attr("class", "iso")
+        .attr("d", function (l) { return d3.line()(l.l.map(function (c) { return S.proj(c); })); })
+        .on("pointermove", function (e, l) { var p = d3.pointer(e, host); tip.show(R.tipHTML({ title: "Isoglossa " + l.t, note: l.d }), p[0], p[1]); })
+        .on("pointerleave", function () { tip.hide(); });
+      // zoom sull'area scelta
+      var k = 1, t = [0, 0];
+      if (g) {
+        var b = [[Infinity, Infinity], [-Infinity, -Infinity]];
+        D.aree.forEach(function (a) { if (a.c !== sel) return; var bb = S.path.bounds(a.g);
+          b[0][0] = Math.min(b[0][0], bb[0][0]); b[0][1] = Math.min(b[0][1], bb[0][1]); b[1][0] = Math.max(b[1][0], bb[1][0]); b[1][1] = Math.max(b[1][1], bb[1][1]); });
+        var bw = b[1][0] - b[0][0], bh = b[1][1] - b[0][1];
+        k = Math.max(1, Math.min(8, 0.9 / Math.max(bw / S.W, bh / S.H)));
+        t = [S.W / 2 - k * (b[0][0] + bw / 2), S.H / 2 - k * (b[0][1] + bh / 2)];
+        t[0] = Math.min(0, Math.max(S.W - S.W * k, t[0])); t[1] = Math.min(0, Math.max(S.H - S.H * k, t[1]));
+      }
+      S.k = k; S.t = t;
+      var tr = "translate(" + t[0] + "," + t[1] + ") scale(" + k + ")";
+      S.labs.selectAll("*").remove();
+      if (animate && !R.reduced) S.zg.transition().duration(700).ease(d3.easeCubicInOut).attr("transform", tr).on("end", placeLabels);
+      else { S.zg.attr("transform", tr); placeLabels(); }
+    }
+
+    function choose(id) {
+      sel = id;
+      if (id) renderGroup(byId.get(id)); else renderList();
+      paint(true);
+      R.scheduleHeight();
+    }
+    R.dismissOutside(host, function () { tip.hide(); });
+    renderList();
+  }).catch(function (err) { R.fail(".radar", err); });
+})();
+</script>
+</body>
+</html>
