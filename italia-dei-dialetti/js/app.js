@@ -671,7 +671,8 @@
     $("#layers").hidden = L.length < 2; /* nella versione pubblica c'è un solo livello: niente pulsanti */
   }
   var GC = {};
-  var FAMC = { galloitalici: "--t1", veneti: "--t2", toscani: "--t3", mediani: "--t4", meridionali: "--t5", estremi: "--t6", sardi: "--t7", friulani: "--t9", ladini: "--t12", sassgall: "--t8", minoranze: "--grey-3" };
+  // scala Radar: tinte di blu e di grigio, una per famiglia (le stesse del grafico dei gruppi)
+  var FAMC = { galloitalici: "--f-galloitalici", veneti: "--f-veneti", toscani: "--f-toscani", mediani: "--f-mediani", meridionali: "--f-meridionali", estremi: "--f-estremi", sardi: "--f-sardi", friulani: "--f-friulani", ladini: "--f-ladini", sassgall: "--f-sassgall", minoranze: "--f-minoranze" };
   function renderAree(info) {
     var A = D.aree, fam = new Map(A.famiglie.map(function (f) { return [f.id, f]; }));
     var mixed = function (f) { return f.properties.codice.indexOf("-") > 0; };
@@ -680,8 +681,8 @@
     A.famiglie.forEach(function (f) {
       if (!defs.select("#hatch-" + f.id).empty()) return;
       var pt = defs.append("pattern").attr("id", "hatch-" + f.id).attr("patternUnits", "userSpaceOnUse").attr("width", 4).attr("height", 4).attr("patternTransform", "rotate(45)");
-      pt.append("rect").attr("width", 4).attr("height", 4).style("fill", "var(" + FAMC[f.id] + ")").style("opacity", 0.45);
-      pt.append("rect").attr("width", 2).attr("height", 4).style("fill", "var(" + FAMC[f.id] + ")");
+      pt.append("rect").attr("width", 4).attr("height", 4).style("fill", "var(" + FAMC[f.id] + ")");
+      pt.append("rect").attr("width", 1.3).attr("height", 4).style("fill", "var(--bg)").style("opacity", 0.9);
     });
     var dim = function (id) { return S.sel && S.sel !== id; };
     gArea.selectAll("path.area").data(A.features.slice().sort(function (a, b) { return b.properties.comuni - a.properties.comuni; }), function (f) { return f.properties.codice; }).join("path")
