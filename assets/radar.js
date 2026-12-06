@@ -129,6 +129,7 @@
   else addLogo();
 
   // ---------- Altezza iframe ----------
+  try { if (window.parent && window.parent !== window) document.documentElement.classList.add("in-frame"); } catch (e) {}
   function postHeight() {
     var el = document.querySelector(".radar") || document.body;
     var cs = getComputedStyle(document.body);

@@ -247,3 +247,6 @@ html, body {
   margin-top: calc((var(--title-size) * 1.05 - var(--logo-h)) / 2);
   flex: none;
 }
+
+/* Dentro un iframe lo sfondo è trasparente: se l'iframe resta più alto del contenuto si vede lo sfondo dell'articolo, non una fascia grigia */
+html.in-frame, html.in-frame body { background: transparent; }
