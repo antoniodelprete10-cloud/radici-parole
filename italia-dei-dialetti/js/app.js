@@ -57,13 +57,13 @@
   }
   function xy(o) { var p = proj([o.lon, o.lat]); o.x = p[0]; o.y = p[1]; }
   function drawBase() {
-    var IN = { ITA: 1, CHE: 1, SMR: 1, VAT: 1 };
+    var IN = { ITA: 1, SMR: 1, VAT: 1 };
     var fin = D.stati.features.filter(function (f) { return IN[f.properties.ADM0_A3]; });
     gShadow.selectAll("path").data(fin).join("path").attr("class", "land-shadow").attr("transform", "translate(0,3)").attr("d", path);
-    gOut.selectAll("path").data(D.stati.features.filter(function (f) { return !IN[f.properties.ADM0_A3]; })).join("path").attr("class", "land-out").attr("d", path);
+    gOut.selectAll("path").remove();   // solo l'Italia: niente Paesi confinanti intorno
     gIn.selectAll("path").data(fin).join("path").attr("class", "land-in").attr("d", path);
     gReg.selectAll("path").data(D.regioni.features, function (f) { return f.properties.reg_istat_code_num; }).join("path").attr("d", path);
-    gLake.selectAll("path").data(D.laghi.features).join("path").attr("class", "lake").attr("d", path);
+    gLake.selectAll("path").data(D.laghi.features.filter(function (f) { return /^Lago/.test(f.properties.name || ""); })).join("path").attr("class", "lake").attr("d", path);
   }
   function viewFor(pts, maxK) {
     if (!pts.length) return d3.zoomIdentity;
