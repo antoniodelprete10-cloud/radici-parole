@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+<title>Le lingue delle corti</title>
+<defs></defs>
+<g stroke-linejoin="round"><g>
+<g fill="#9a9a9a">
+<path d="M40 30 Q54 54 40 82 Q26 54 40 30Z"/>
+<path d="M36 78 Q16 78 13 60 Q17 49 26 54 Q22 66 34 72Z"/>
+<path d="M44 78 Q64 78 67 60 Q63 49 54 54 Q58 66 46 72Z"/>
+<rect x="27" y="80" width="26" height="7" rx="1"/>
+<path d="M37 87 Q35 98 25 101 Q31 94 33 87Z"/>
+<path d="M43 87 Q45 98 55 101 Q49 94 47 87Z"/>
+<path d="M38 87 L42 87 L40 98Z"/>
+</g>
+<path d="M40 40 L40 74" fill="none" stroke="#cccccc" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="95" y="62" width="10" height="12" fill="#1a1a1a"/>
+<circle cx="100" cy="54" r="12.5" fill="#d9d9d9"/>
+<path d="M92 60.5 Q100 57 108 60.5 Q100 62.5 92 60.5Z" fill="#1a1a1a"/>
+<path d="M97 64 Q100 74 103 64Z" fill="#1a1a1a"/>
+<path d="M88 42 Q88 26 100 26 Q112 26 112 42Z" fill="#1a1a1a"/>
+<ellipse cx="100" cy="42" rx="23" ry="4.5" fill="#1a1a1a"/>
+<path d="M88.5 38 L111.5 38" fill="none" stroke="#d9d9d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M110 34 Q126 10 144 18 Q130 20 114 38Z" fill="#9a9a9a"/>
+<path d="M114 36 Q128 20 140 19" fill="none" stroke="#cccccc" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 86 Q75 75 87 75 L113 75 Q125 75 125 86 L122 134 L100 148 L78 134 Z" fill="#1a1a1a"/>
+<path d="M80 134 L100 147 L120 134" fill="none" stroke="#d9d9d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#d9d9d9"><circle cx="100" cy="84" r="1.4"/><circle cx="100" cy="92" r="1.4"/><circle cx="100" cy="100" r="1.4"/><circle cx="100" cy="108" r="1.4"/><circle cx="100" cy="116" r="1.4"/><circle cx="100" cy="124" r="1.4"/><circle cx="100" cy="132" r="1.4"/><circle cx="100" cy="140" r="1.4"/></g>
+<path d="M118 84 L118 128 M121 86 L121 126" fill="none" stroke="#d9d9d9" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 136 Q68 150 78 168 L98 168 L100 148 L102 168 L122 168 Q132 150 120 136 L100 148Z" fill="#1a1a1a"/>
+<path d="M84 142 L84 166 M91 144 L92 167 M109 144 L108 167 M116 142 L116 166" fill="none" stroke="#d9d9d9" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="85" y="168" width="11" height="48" fill="#1a1a1a"/><rect x="104" y="168" width="11" height="48" fill="#1a1a1a"/>
+<path d="M84 176 L97 176 M103 176 L116 176" fill="none" stroke="#d9d9d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M96 215 L96 223 L77 223 Q78 217 85 215Z" fill="#1a1a1a"/><path d="M104 215 L104 223 L123 223 Q122 217 115 215Z" fill="#1a1a1a"/>
+<circle cx="90" cy="219" r="1.6" fill="#d9d9d9"/><circle cx="110" cy="219" r="1.6" fill="#d9d9d9"/>
+<ellipse cx="100" cy="71" rx="19" ry="6.5" fill="#d9d9d9" stroke="#1a1a1a" stroke-width="1.4"/>
+<path d="M84 70 Q86 75 88 70 Q90 75 92 70 Q94 75 96 70 Q98 75 100 70 Q102 75 104 70 Q106 75 108 70 " fill="none" stroke="#1a1a1a" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M77 77 Q60 80 58 98 L54 184 Q70 176 84 186 L86 92 Q84 82 77 77Z" fill="#1a1a1a"/>
+<path d="M60 100 L57 180 M66 96 L64 178" fill="none" stroke="#d9d9d9" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M126 138 L156 214" fill="none" stroke="#1a1a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="125" cy="137" r="6" fill="#1a1a1a" stroke="#d9d9d9" stroke-width="1"/>
+<path d="M116 142 L134 132" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="123" cy="129" r="5.5" fill="#d9d9d9"/>
+</g></g>
+</svg>

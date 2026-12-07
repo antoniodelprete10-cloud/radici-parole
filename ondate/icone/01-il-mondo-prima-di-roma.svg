@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+<title>Il mondo prima di Roma</title>
+<defs></defs>
+<g stroke-linejoin="round"><g>
+<g fill="#9a9a9a">
+<path d="M146 226 L150 126 Q160 108 171 124 L177 226 Z"/>
+<path d="M170 226 L173 160 Q181 148 189 161 L193 226 Z"/>
+</g>
+<path d="M156 140 L158 210 M163 132 L166 200" fill="none" stroke="#cccccc" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M84 52 Q83 30 100 30 Q117 30 116 52 L119 74 L81 74 Z" fill="#1a1a1a"/>
+<rect x="95" y="62" width="10" height="12" fill="#1a1a1a"/>
+<circle cx="100" cy="52" r="12.5" fill="#d9d9d9"/>
+<path d="M87 47 Q88 33 100 33 Q112 33 113 47 Q106 40 100 41 Q94 40 87 47Z" fill="#1a1a1a"/>
+<path d="M92 59 Q100 54 108 59 Q110 66 105 69 Q103 61 100 61 Q97 61 95 69 Q90 66 92 59Z" fill="#1a1a1a"/>
+<rect x="133" y="40" width="3.2" height="184" fill="#1a1a1a"/>
+<path d="M134.6 14 Q141 32 134.6 44 Q128 32 134.6 14Z" fill="#1a1a1a"/>
+<path d="M134.6 20 L134.6 40" fill="none" stroke="#d9d9d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 84 Q72 73 85 73 L115 73 Q128 73 128 84 L130 172 L70 172 Z" fill="#1a1a1a"/>
+<path d="M90 72 Q100 82 110 72" fill="none" stroke="#d9d9d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="90" cy="72.5" r="2.2" fill="#d9d9d9"/><circle cx="110" cy="72.5" r="2.2" fill="#d9d9d9"/>
+<path d="M120 86 L120 148 M84 80 L118 120" fill="none" stroke="#d9d9d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="80" y="118" width="40" height="6" fill="#1a1a1a" stroke="#d9d9d9" stroke-width="0.9"/>
+<rect x="96" y="117" width="8" height="8" fill="none" stroke="#d9d9d9" stroke-width="1.1"/>
+<path d="M84 132 L116 132 M84 146 L116 146 M84 160 L116 160 M92 126 L92 170 M100 126 L100 170 M108 126 L108 170" fill="none" stroke="#d9d9d9" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="84" y="172" width="14" height="46" fill="#1a1a1a"/><rect x="102" y="172" width="14" height="46" fill="#1a1a1a"/>
+<path d="M84 184 L98 184 M84 198 L98 198 M84 210 L98 210 M102 184 L116 184 M102 198 L116 198 M102 210 L116 210 M91 174 L91 216 M109 174 L109 216" fill="none" stroke="#d9d9d9" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M98 217 L98 225 L78 225 Q78 219 84 217Z" fill="#1a1a1a"/><path d="M102 217 L102 225 L122 225 Q122 219 116 217Z" fill="#1a1a1a"/>
+<circle cx="131" cy="152" r="5.5" fill="#d9d9d9"/>
+<ellipse cx="64" cy="142" rx="19" ry="46" fill="#1a1a1a"/>
+<ellipse cx="64" cy="142" rx="15.5" ry="42.5" fill="none" stroke="#d9d9d9" stroke-width="0.9"/>
+<path d="M64 101 L64 183" fill="none" stroke="#d9d9d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="64" cy="142" rx="6.5" ry="11" fill="#1a1a1a" stroke="#d9d9d9" stroke-width="1"/>
+<path d="M52 112 L52 128 M76 156 L76 172" fill="none" stroke="#d9d9d9" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g></g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240">
+<title>Le parole del Mediterraneo</title>
+<defs></defs>
+<g stroke-linejoin="round"><g>
+<g fill="#9a9a9a">
+<rect x="160" y="34" width="3.5" height="192"/>
+<path d="M112 70 L192 20 L176 168 Q150 120 112 70Z"/>
+</g>
+<path d="M112 70 L192 20" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M132 60 Q150 110 178 152 M152 46 Q164 100 182 140 M172 34 Q176 80 186 110" fill="none" stroke="#cccccc" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="95" y="64" width="10" height="11" fill="#1a1a1a"/>
+<circle cx="100" cy="55" r="12.5" fill="#d9d9d9"/>
+<path d="M93 64 Q100 60 107 64 Q106 76 100 82 Q94 76 93 64Z" fill="#1a1a1a"/>
+<path d="M84 50 Q81 26 100 25 Q119 26 116 50 Q100 42 84 50Z" fill="#1a1a1a"/>
+<circle cx="100" cy="24" r="3.5" fill="#1a1a1a"/>
+<path d="M86 44 Q100 32 114 42 M85 49 Q100 37 115 47 M88 36 Q100 28 112 34" fill="none" stroke="#d9d9d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 87 Q72 75 86 75 L114 75 Q128 75 128 87 L135 214 L65 214 Z" fill="#1a1a1a"/>
+<path d="M100 82 L100 214 M95 84 L95 214 M105 84 L105 214" fill="none" stroke="#d9d9d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M66 206 L134 206" fill="none" stroke="#d9d9d9" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="76" y="116" width="48" height="8" fill="#1a1a1a" stroke="#d9d9d9" stroke-width="0.9"/>
+<path d="M76 120 L124 120" fill="none" stroke="#d9d9d9" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 124 L78 150 L86 150 L86 124Z" fill="#1a1a1a" stroke="#d9d9d9" stroke-width="0.8"/>
+<path d="M82 214 L98 214 L98 222 L76 222 Q74 216 82 214Z" fill="#1a1a1a"/>
+<path d="M102 214 L118 214 Q126 216 124 222 L102 222Z" fill="#1a1a1a"/>
+<path d="M126 110 L134 110 L134 116 Q148 126 146 150 Q144 170 130 180 Q116 170 114 150 Q112 126 126 116Z" fill="#9a9a9a" stroke="#1a1a1a" stroke-width="1.4"/>
+<path d="M126 115 Q116 112 118 126 M134 115 Q144 112 142 126" fill="none" stroke="#9a9a9a" stroke-width="3.2"/>
+<path d="M116 140 L144 140 M115 150 L145 150" fill="none" stroke="#cccccc" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="116" cy="148" r="5.5" fill="#d9d9d9"/>
+<circle cx="76" cy="156" r="5.5" fill="#d9d9d9"/>
+</g></g>
+</svg>
